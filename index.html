@@ -1,0 +1,1813 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FF14 部隊工房材料計算機（飛空艇 / 潛水艇・繁中版）</title>
+  <style>
+    :root {
+      --bg: #0f1218;
+      --panel: #171c26;
+      --panel-2: #1e2533;
+      --border: #2c364b;
+      --text: #e6ebf5;
+      --muted: #93a1be;
+      --gold: #e0b96b;
+      --accent: #4c8bf5;
+      --green: #3ecf8e;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #182032 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    a { color: #7cb3ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 18, 24, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .container { max-width: 1500px; margin: 0 auto; padding: 14px 18px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 1.22rem; color: var(--gold); letter-spacing: .5px; }
+    .brand small { color: var(--muted); display: block; font-size: 0.78rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button, input[type="number"], input[type="text"] {
+      font-family: inherit; color: var(--text); background: var(--panel-2);
+      border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 0.85rem;
+    }
+    button { cursor: pointer; transition: .15s; display: inline-flex; align-items: center; gap: 5px; }
+    button:hover { border-color: var(--gold); background: #263043; }
+    button.danger { border-color: #7f3939; color: #fca5a5; }
+    button.active { background: #362e19; border-color: var(--gold); color: var(--gold); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 565px 1fr;
+      gap: 18px;
+      align-items: start;
+      padding-top: 18px;
+      padding-bottom: 40px;
+    }
+    @media (max-width: 1200px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,.28);
+    }
+    .card-header {
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(255,255,255,0.02);
+    }
+    .card-header h2 { margin: 0; font-size: 1rem; color: var(--gold); }
+    .header-sub { font-size: 0.8rem; color: var(--muted); display: block; font-weight: 400; margin-top: 2px; }
+    .card-body { padding: 14px 16px; }
+
+    .seg-toggle {
+      display: inline-flex; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 9px; padding: 3px; gap: 3px;
+    }
+    .seg-toggle button {
+      border: none; background: transparent; color: var(--muted);
+      padding: 5px 12px; border-radius: 6px; font-size: 0.83rem; font-weight: 600;
+    }
+    .seg-toggle button.active {
+      background: var(--panel-2); color: var(--gold); box-shadow: 0 1px 4px rgba(0,0,0,.4);
+    }
+
+    .matrix-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: rgba(15,18,24,0.45); }
+    .matrix-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .matrix-table th {
+      padding: 9px 6px; text-align: center; color: var(--muted); font-weight: 600;
+      font-size: 0.78rem; border-bottom: 1px solid var(--border); background: var(--panel-2);
+    }
+    .matrix-table th:first-child { text-align: left; padding-left: 12px; }
+    .matrix-table td {
+      padding: 7px 4px; border-bottom: 1px solid rgba(44,54,75,0.65); text-align: center; vertical-align: middle;
+    }
+    .matrix-table tr:last-child td { border-bottom: none; }
+    .matrix-table tr:hover { background: rgba(255,255,255,0.02); }
+    .matrix-table tr.mod-divider td { border-top: 2px solid var(--border); }
+    .tier-cell { text-align: left !important; padding-left: 12px !important; white-space: nowrap; }
+    .lv-tag {
+      display: inline-block; font-size: 0.72rem; color: var(--muted);
+      margin-right: 5px; font-weight: 600; min-width: 28px;
+    }
+    .tier-title { font-weight: 700; color: var(--text); font-size: 0.86rem; }
+
+    .stepper {
+      display: inline-flex; align-items: center; justify-content: space-between;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 2px 3px; width: 88px; transition: border-color .15s, box-shadow .15s;
+    }
+    .stepper.has-val {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(224,185,107,0.25);
+      background: rgba(224,185,107,0.07);
+    }
+    .stepper button {
+      background: transparent; border: none; color: var(--muted);
+      padding: 3px 7px; font-size: 0.92rem; line-height: 1; border-radius: 6px;
+    }
+    .stepper button:hover { color: var(--text); background: rgba(255,255,255,0.08); }
+    .stepper input {
+      width: 30px; background: transparent; border: none; text-align: center;
+      padding: 2px 0; font-size: 0.86rem; font-weight: 700; color: var(--text);
+      -moz-appearance: textfield;
+    }
+    .stepper input:focus { outline: none; }
+    .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .stepper.has-val input { color: var(--gold); }
+
+    .set-btn {
+      padding: 5px 9px; font-size: 0.78rem; border-radius: 8px;
+      background: var(--panel-2); border: 1px solid var(--border); white-space: nowrap;
+    }
+    .set-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+    .presets button { font-size: 0.78rem; padding: 4px 9px; }
+
+    .stats-wrap { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .stat-box {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 9px; text-align: center;
+    }
+    .stat-box .lbl { font-size: 0.72rem; color: var(--muted); }
+    .stat-box .val { font-size: 0.98rem; font-weight: 700; color: var(--text); }
+    .stat-box .val.warn { color: var(--red); }
+
+    details.detail-list {
+      margin-top: 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: rgba(255,255,255,0.015); overflow: hidden;
+    }
+    details.detail-list summary {
+      padding: 9px 12px; cursor: pointer; font-size: 0.84rem; font-weight: 600;
+      color: var(--muted); background: var(--panel-2); user-select: none;
+    }
+    details.detail-list summary:hover { color: var(--gold); }
+    .detail-items { padding: 8px 12px; font-size: 0.8rem; }
+    .detail-row {
+      display: flex; justify-content: space-between; gap: 8px;
+      padding: 5px 0; border-bottom: 1px dashed rgba(44,54,75,0.7);
+    }
+    .detail-row:last-child { border-bottom: none; }
+
+    .mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .options-bar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      padding: 10px 14px; background: var(--panel-2); border-radius: 10px;
+      border: 1px solid var(--border); margin-bottom: 12px; font-size: 0.83rem;
+    }
+    .options-bar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--muted); cursor: pointer;
+    }
+    .pill.active { border-color: var(--gold); color: var(--gold); background: rgba(224,185,107,0.12); }
+
+    .summary-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .summary-chip {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; font-size: 0.8rem; display: flex; align-items: center; gap: 6px;
+    }
+
+    table.mat-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    table.mat-table th, table.mat-table td {
+      padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle;
+    }
+    table.mat-table th { color: var(--muted); font-weight: 600; font-size: 0.78rem; background: rgba(255,255,255,0.02); }
+    table.mat-table tr:hover { background: rgba(255,255,255,0.025); }
+    table.mat-table tr.done { opacity: 0.48; }
+    table.mat-table tr.done .mat-title { text-decoration: line-through; }
+
+    .src-icon {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 7px; border-radius: 6px; font-size: 0.74rem; font-weight: 600;
+      border: 1px solid transparent; white-space: nowrap;
+    }
+    .src-craft   { background: rgba(76,139,245,.15); color: #8ab8ff; border-color: rgba(76,139,245,.35); }
+    .src-voyage  { background: rgba(34,211,238,.14); color: #67e8f9; border-color: rgba(34,211,238,.35); }
+    .src-gc      { background: rgba(245,158,11,.15); color: #fbbf24; border-color: rgba(245,158,11,.35); }
+    .src-scrip   { background: rgba(167,139,250,.15); color: #c4b5fd; border-color: rgba(167,139,250,.35); }
+    .src-gather  { background: rgba(62,207,142,.15); color: #6ee7b7; border-color: rgba(62,207,142,.35); }
+    .src-timed   { background: rgba(248,113,113,.15); color: #fca5a5; border-color: rgba(248,113,113,.35); }
+    .src-hunt    { background: rgba(251,146,60,.15); color: #fdba74; border-color: rgba(251,146,60,.35); }
+    .src-npc     { background: rgba(148,163,184,.15); color: #cbd5e1; border-color: rgba(148,163,184,.35); }
+    .src-crystal { background: rgba(56,189,248,.14); color: #7dd3fc; border-color: rgba(56,189,248,.35); }
+
+    .mat-title { font-weight: 600; color: var(--text); }
+    .mat-sub { font-size: 0.75rem; color: var(--muted); display: block; }
+    .num { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
+    .owned-input { width: 68px; text-align: right; padding: 3px 6px; font-size: 0.82rem; }
+    .ext-links { font-size: 0.74rem; white-space: nowrap; }
+    .ext-links a { margin-left: 6px; opacity: 0.85; }
+    .section-title {
+      margin: 16px 0 8px; font-size: 0.9rem; color: var(--gold);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .empty-state { text-align: center; padding: 48px 18px; color: var(--muted); }
+    .status-msg { font-size: 0.78rem; color: var(--green); }
+  </style>
+</head>
+<body>
+<header>
+  <div class="container topbar">
+    <div class="brand">
+      <div style="font-size:1.6rem;">⚙️</div>
+      <div>
+        <h1>FF14 部隊工房材料計算機</h1>
+        <small>飛空艇・潛水艇雙系統｜繁中服譯名・1111/3124 快速預設・取得途徑圖示</small>
+      </div>
+    </div>
+    <div class="toolbar">
+      <span id="syncStatus" class="status-msg"></span>
+      <button id="syncTcBtn" title="從 GitHub thewakingsands/ffxiv-datamining-tc 同步最新繁中官方譯名">
+        🔄 同步官方繁中譯名
+      </button>
+      <button id="copyListBtn">📋 複製文字清單</button>
+      <button id="resetAllBtn" class="danger">🗑️ 全部歸零</button>
+    </div>
+  </div>
+</header>
+
+<main class="container layout">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2>選擇部件</h2>
+        <span class="header-sub">
+          <span id="vesselLabel">飛空艇</span>已選 <strong id="totalPartCount" style="color:var(--gold);">0</strong> 個部件
+        </span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <div class="seg-toggle">
+          <button id="tabAirshipBtn" class="active" onclick="setVessel('airship')">⛵ 飛空艇</button>
+          <button id="tabSubBtn" onclick="setVessel('sub')">🚢 潛水艇</button>
+        </div>
+        <button onclick="clearCurrentVessel()" title="清空目前載具的所有部件數量">↻ 清空</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="matrix-wrap">
+        <table class="matrix-table">
+          <thead id="matrixHead"></thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+
+      <div class="presets" id="presetsBar"></div>
+
+      <div class="stats-wrap">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.84rem;">
+          <span>船艦性能試算</span>
+          <span>負重合計：<strong id="statComp">0</strong> <small id="compLimitHint" style="color:var(--muted)"></small></span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="lbl">探索性能</div><div class="val" id="statSurv">0</div></div>
+          <div class="stat-box"><div class="lbl">收集性能</div><div class="val" id="statRetr">0</div></div>
+          <div class="stat-box"><div class="lbl">巡航速度</div><div class="val" id="statSpeed">0</div></div>
+          <div class="stat-box"><div class="lbl">航行距離</div><div class="val" id="statRange">0</div></div>
+          <div class="stat-box"><div class="lbl">恩惠</div><div class="val" id="statFavor">0</div></div>
+          <div class="stat-box"><div class="lbl">最低需求等級</div><div class="val" id="statRank">-</div></div>
+        </div>
+      </div>
+
+      <details class="detail-list" open>
+        <summary>📑 已選部件名稱與單件性能明細</summary>
+        <div class="detail-items" id="detailItemsContainer"></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2>所需材料明細</h2>
+      <div class="mode-tabs">
+        <button id="modeSemiBtn" class="active" onclick="setMode('semi')">📦 半成品清單（工房直交）</button>
+        <button id="modeRawBtn" onclick="setMode('raw')">⛏️ 全部原始材料（完全拆解）</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="options-bar">
+        <label title="只計算目前所選分頁（飛空艇或潛水艇），或合併計算兩者全部已選部件">
+          <input type="checkbox" id="optCombineBoth" onchange="renderMaterials()" />
+          合併計算飛空艇＋潛水艇
+        </label>
+        <label title="製作潛水艇改裝部件時，若您已有對應基礎部件（例如從3124升級成3124改），勾選後不會把基礎部件拆成材料">
+          <input type="checkbox" id="optHaveBaseFrame" onchange="renderMaterials()" />
+          已有基礎部件（改級僅算新增材料）
+        </label>
+        <label title="若半成品可直接跟NPC商人購買（如白鋼錠、白鋼鉚釘、胡桃木材、精金鉚釘等），勾選後在全材料模式不展開其子材料">
+          <input type="checkbox" id="optSkipNpcCraft" onchange="renderMaterials()" />
+          NPC 可直購半成品不拆解
+        </label>
+        <label>
+          <input type="checkbox" id="optShowEn" checked onchange="renderMaterials()" />
+          顯示英文原名
+        </label>
+        <label>
+          <input type="checkbox" id="optHideDone" onchange="renderMaterials()" />
+          隱藏已完成
+        </label>
+      </div>
+
+      <div class="filter-pills" id="filterPills"></div>
+      <div class="summary-bar" id="summaryBar"></div>
+      <div id="materialsContainer"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const SOURCE_META = {
+  craft:   { icon: '🔧', label: '製造',     cls: 'src-craft' },
+  voyage:  { icon: '⛵', label: '遠航探索', cls: 'src-voyage' },
+  gc:      { icon: '🎖️', label: '軍票兌換', cls: 'src-gc' },
+  scrip:   { icon: '🎟️', label: '工票兌換', cls: 'src-scrip' },
+  gather:  { icon: '⛏️', label: '採集',     cls: 'src-gather' },
+  timed:   { icon: '⏰', label: '限時採集', cls: 'src-timed' },
+  hunt:    { icon: '🐾', label: '僱員/掉落', cls: 'src-hunt' },
+  npc:     { icon: '🏪', label: 'NPC購買',  cls: 'src-npc' },
+  crystal: { icon: '💎', label: '碎晶/水晶', cls: 'src-crystal' }
+};
+
+const ITEMS = {
+  yew_lumber:           { tc: '紫杉木材', en: 'Yew Lumber', src: 'craft', note: '木工 Lv21 | NPC 108G（房區/鳥人族）', npcGil: 108 },
+  mahogany_lumber:      { tc: '紅木木材', en: 'Mahogany Lumber', src: 'craft', note: '木工 Lv39' },
+  walnut_lumber:        { tc: '胡桃木材', en: 'Walnut Lumber', src: 'craft', note: '木工 Lv25 | NPC 219G（鳥人族）', npcGil: 219 },
+  oak_lumber:           { tc: '橡木木材', en: 'Oak Lumber', src: 'craft', note: '木工 Lv32 | NPC 470G（鳥人族）', npcGil: 470 },
+  spruce_lumber:        { tc: '雲杉木材', en: 'Spruce Lumber', src: 'craft', note: '木工 Lv50★' },
+  treated_spruce_lumber:{ tc: '硬化雲杉木材', en: 'Treated Spruce Lumber', src: 'craft', note: '木工 Lv50★★ (秘笈1)' },
+  rosewood_lumber:      { tc: '紫檀木材', en: 'Rosewood Lumber', src: 'craft', note: '木工 Lv45' },
+  cedar_lumber:         { tc: '雪松木材', en: 'Cedar Lumber', src: 'craft', note: '木工 Lv51 | NPC 2448G（田園郡）', npcGil: 2448 },
+  holy_cedar_lumber:    { tc: '聖雪松材', en: 'Holy Cedar Lumber', src: 'craft', note: '木工 Lv52 | NPC 2496G（田園郡）', npcGil: 2496 },
+  ancient_lumber:       { tc: '古神木材', en: 'Ancient Lumber', src: 'craft', note: '木工 Lv50★★★ (秘笈1)' },
+  dark_chestnut_lumber: { tc: '暗栗木木材', en: 'Dark Chestnut Lumber', src: 'craft', note: '木工 Lv54 | NPC 2592G（田園郡）', npcGil: 2592 },
+  hallowed_chestnut_lumber:{ tc: '聖暗栗木材', en: 'Hallowed Chestnut Lumber', src: 'craft', note: '木工 Lv56' },
+  birch_lumber:         { tc: '樺木木材', en: 'Birch Lumber', src: 'craft', note: '木工 Lv58 | NPC 2784G（田園郡）', npcGil: 2784 },
+  cassia_lumber:        { tc: '鐵刀木木材', en: 'Cassia Lumber', src: 'craft', note: '木工 Lv56 (秘笈1)' },
+  cassia_block:         { tc: '鐵刀木方材', en: 'Cassia Block', src: 'craft', note: '木工 Lv60★ (秘笈3)' },
+  beech_lumber:         { tc: '山毛櫸木材', en: 'Beech Lumber', src: 'craft', note: '木工 Lv61 | NPC 3168G（神拳痕）', npcGil: 3168 },
+  cryptomeria_lumber:   { tc: '柳杉木材', en: 'Cryptomeria Lumber', src: 'craft', note: '木工 Lv70★ (秘笈4)' },
+
+  bronze_ingot:         { tc: '青銅錠', en: 'Bronze Ingot', src: 'craft', note: '鍛/甲 Lv1 | NPC 9G', npcGil: 9 },
+  bronze_rivets:        { tc: '青銅鉚釘', en: 'Bronze Rivets', src: 'craft', note: '鍛/甲 Lv3 | NPC 13G（蜥蜴人/素材商）', npcGil: 13 },
+  iron_ingot:           { tc: '黑鐵錠', en: 'Iron Ingot', src: 'craft', note: '鍛/甲 Lv16 | NPC 68G（蜥蜴人/行會商）', npcGil: 68 },
+  iron_nails:           { tc: '黑鐵釘', en: 'Iron Nails', src: 'craft', note: '鍛鐵 Lv16' },
+  iron_rivets:          { tc: '黑鐵鉚釘', en: 'Iron Rivets', src: 'craft', note: '鍛/甲 Lv18 | NPC 73G（蜥蜴人/素材商）', npcGil: 73 },
+  steel_ingot:          { tc: '白鋼錠', en: 'Steel Ingot', src: 'craft', note: '鍛/甲 Lv26 | NPC 258G（蜥蜴人族）', npcGil: 258 },
+  steel_nails:          { tc: '白鋼釘', en: 'Steel Nails', src: 'craft', note: '鍛鐵 Lv27' },
+  steel_rivets:         { tc: '白鋼鉚釘', en: 'Steel Rivets', src: 'craft', note: '鍛/甲 Lv29 | NPC 313G（蜥蜴人族）', npcGil: 313 },
+  steel_plate:          { tc: '白鋼板', en: 'Steel Plate', src: 'craft', note: '鑄甲 Lv27 | NPC 610G（蜥蜴人族）', npcGil: 610 },
+  steel_joint_plate:    { tc: '白鋼連接板', en: 'Steel Joint Plate', src: 'craft', note: '鑄甲 Lv27' },
+  silver_ingot:         { tc: '白銀錠', en: 'Silver Ingot', src: 'craft', note: '雕金 Lv23' },
+  mythril_ingot:        { tc: '秘銀錠', en: 'Mythril Ingot', src: 'craft', note: '鍛/甲/雕 Lv38 | NPC 514G（蜥蜴人族）', npcGil: 514 },
+  mythril_rivets:       { tc: '秘銀鉚釘', en: 'Mythril Rivets', src: 'craft', note: '鍛/甲 Lv39 | NPC 583G（蜥蜴人族）', npcGil: 583 },
+  mythril_plate:        { tc: '秘銀板', en: 'Mythril Plate', src: 'craft', note: '鑄甲 Lv38' },
+  electrum_ingot:       { tc: '綠金錠', en: 'Electrum Ingot', src: 'craft', note: '雕金 Lv42' },
+  cobalt_ingot:         { tc: '鈷鐵錠', en: 'Cobalt Ingot', src: 'craft', note: '鍛/甲 Lv42' },
+  cobalt_nails:         { tc: '鈷鐵釘', en: 'Cobalt Nails', src: 'craft', note: '鍛鐵 Lv44' },
+  cobalt_rivets:        { tc: '鈷鐵鉚釘', en: 'Cobalt Rivets', src: 'craft', note: '鍛/甲 Lv43' },
+  cobalt_plate:         { tc: '鈷鐵板', en: 'Cobalt Plate', src: 'craft', note: '鑄甲 Lv43' },
+  cobalt_joint_plate:   { tc: '鈷鐵連接板', en: 'Cobalt Joint Plate', src: 'craft', note: '鑄甲 Lv44' },
+  cobalt_rings:         { tc: '鈷鐵環', en: 'Cobalt Rings', src: 'craft', note: '鑄甲 Lv43' },
+  darksteel_nugget:     { tc: '玄鋼塊', en: 'Darksteel Nugget', src: 'craft', note: '鍛/甲 Lv50★' },
+  darksteel_ingot:      { tc: '玄鋼錠', en: 'Darksteel Ingot', src: 'craft', note: '鍛/甲 Lv50★★' },
+  darksteel_rivets:     { tc: '玄鋼鉚釘', en: 'Darksteel Rivets', src: 'craft', note: '鍛/甲 Lv50★' },
+  darksteel_plate:      { tc: '玄鋼板', en: 'Darksteel Plate', src: 'craft', note: '鑄甲 Lv50★' },
+  rose_gold_nugget:     { tc: '玫瑰金塊', en: 'Rose Gold Nugget', src: 'craft', note: '雕金 Lv50★' },
+  rose_gold_ingot:      { tc: '玫瑰金錠', en: 'Rose Gold Ingot', src: 'craft', note: '雕金 Lv50★★' },
+  gold_ingot:           { tc: '黃金錠', en: 'Gold Ingot', src: 'craft', note: '雕金 Lv50★ (秘笈1) | 潛水艇沉船點也會帶回' },
+  platinum_nugget:      { tc: '白金塊', en: 'Platinum Nugget', src: 'craft', note: '雕金 Lv50★ (秘笈1)' },
+  platinum_ingot:       { tc: '白金錠', en: 'Platinum Ingot', src: 'craft', note: '雕金 Lv50★★ (秘笈2)' },
+  wolfram_ingot:        { tc: '鎢鋼錠', en: 'Wolfram Ingot', src: 'craft', note: '鍛鐵 Lv50★★★ (秘笈1)' },
+  wolfram_square:       { tc: '鎢鋼方板', en: 'Wolfram Square', src: 'craft', note: '鑄甲 Lv50★★★ (秘笈1)' },
+  garlond_steel:        { tc: '加隆德鋼', en: 'Garlond Steel', src: 'craft', note: '鍛/甲 Lv52 (秘笈1) | 遠航探索亦偶爾帶回' },
+  galvanized_garlond_steel: { tc: '鍍鋅加隆德鋼', en: 'Galvanized Garlond Steel', src: 'craft', note: '鍛/甲 Lv60 (秘笈4)' },
+  mythrite_nugget:      { tc: '靈銀塊', en: 'Mythrite Nugget', src: 'craft', note: '鍛/甲 Lv51' },
+  mythrite_rivets:      { tc: '靈銀鉚釘', en: 'Mythrite Rivets', src: 'craft', note: '鍛/甲 Lv51 | NPC 2652G（田園郡）', npcGil: 2652 },
+  mythrite_ingot:       { tc: '靈銀錠', en: 'Mythrite Ingot', src: 'craft', note: '鍛/甲/雕 Lv52 | NPC 2652G（田園郡）', npcGil: 2652 },
+  titanium_nugget:      { tc: '白鈦塊', en: 'Titanium Nugget', src: 'craft', note: '鍛/甲 Lv54 | NPC 2692G（骨頜族）', npcGil: 2692 },
+  titanium_ingot:       { tc: '白鈦錠', en: 'Titanium Ingot', src: 'craft', note: '鍛/甲 Lv56 | NPC 2856G（田園郡）', npcGil: 2856 },
+  hardsilver_nugget:    { tc: '硬銀塊', en: 'Hardsilver Nugget', src: 'craft', note: '雕金 Lv54 | NPC 2692G（田園郡）', npcGil: 2692 },
+  hardsilver_ingot:     { tc: '硬銀錠', en: 'Hardsilver Ingot', src: 'craft', note: '雕金 Lv56 | NPC 2856G（田園郡）', npcGil: 2856 },
+  adamantite_nugget:    { tc: '精金塊', en: 'Adamantite Nugget', src: 'craft', note: '鍛/甲 Lv58 | NPC 2958G（田園郡）', npcGil: 2958 },
+  adamantite_rivets:    { tc: '精金鉚釘', en: 'Adamantite Rivets', src: 'craft', note: '鍛/甲 Lv58 | NPC 3016G（田園郡）', npcGil: 3016 },
+  aurum_regis_nugget:   { tc: '皇金塊', en: 'Aurum Regis Nugget', src: 'craft', note: '雕金 Lv58 | NPC 2930G（骨頜族）', npcGil: 2930 },
+  aurum_regis_ingot:    { tc: '皇金錠', en: 'Aurum Regis Ingot', src: 'craft', note: '雕金 Lv60 (秘笈3)' },
+  high_mythrite_ingot:  { tc: '高純靈銀錠', en: 'High Mythrite Ingot', src: 'craft', note: '鍛/甲 Lv60★★ (秘笈4)' },
+  eikon_iron_ingot:     { tc: '亞拉戈神典鐵錠', en: 'Eikon Iron Ingot', src: 'craft', note: '雕金 Lv60★★ (秘笈4)' },
+  koppranickel_nugget:  { tc: '白銅塊', en: 'Koppranickel Nugget', src: 'craft', note: '雕金 Lv61 | NPC 3111G（神拳痕）', npcGil: 3111 },
+  molybdenum_ingot:     { tc: '鉬錠', en: 'Molybdenum Ingot', src: 'craft', note: '鍛/甲 Lv68 | NPC 3792G（神拳痕）', npcGil: 3792 },
+  pure_titanium_plate:  { tc: '純白鈦板', en: 'Pure Titanium Plate', src: 'craft', note: '鍛/甲 Lv70★ (秘笈4)' },
+  celestine:            { tc: '蒼天石', en: 'Celestine', src: 'craft', note: '雕金 Lv54 (秘笈1)' },
+  kamacite:             { tc: '鐵隕石錠', en: 'Kamacite', src: 'craft', note: '鍛/甲 Lv60★ (秘笈3)' },
+  larimar:              { tc: '海紋石', en: 'Larimar', src: 'craft', note: '雕金 Lv53' },
+  topaz:                { tc: '黃玉', en: 'Topaz', src: 'craft', note: '雕金 Lv50★ (秘笈1)' },
+  triphane:             { tc: '鋰輝石', en: 'Triphane', src: 'craft', note: '雕金 Lv61' },
+  rhodonite:            { tc: '薔薇輝石', en: 'Rhodonite', src: 'craft', note: '雕金 Lv70 | NPC 5880G（神拳痕）', npcGil: 5880 },
+  basilisk_whetstone:   { tc: '毒蜥蜴砥石', en: 'Basilisk Whetstone', src: 'craft', note: '雕金 Lv40' },
+
+  boar_leather:         { tc: '野豬革', en: 'Boar Leather', src: 'craft', note: '製革 Lv33' },
+  hippogryph_leather:   { tc: '駿鷹革', en: 'Hippogryph Leather', src: 'craft', note: '製革 Lv50★' },
+  hard_hippogryph_leather: { tc: '硬駿鷹革', en: 'Hard Hippogryph Leather', src: 'craft', note: '製革 Lv50★★' },
+  saurian_leather:      { tc: '蜥蜴革', en: 'Saurian Leather', src: 'craft', note: '製革 Lv50★★★ (秘笈1)' },
+  uraeus_leather:       { tc: '水蜥革', en: 'Uraeus Leather', src: 'craft', note: '製革 Lv43' },
+  wyvern_leather:       { tc: '飛龍革', en: 'Wyvern Leather', src: 'craft', note: '製革 Lv52 | NPC 3276G（田園郡）', npcGil: 3276 },
+  dhalmel_leather:      { tc: '長頸駝革', en: 'Dhalmel Leather', src: 'craft', note: '製革 Lv54 | NPC 3402G（田園郡）', npcGil: 3402 },
+  dragon_leather:       { tc: '龍革', en: 'Dragon Leather', src: 'craft', note: '製革 Lv56 | NPC 3528G（田園郡）', npcGil: 3528 },
+  amphiptere_leather:   { tc: '雙足飛龍革', en: 'Amphiptere Leather', src: 'craft', note: '製革 Lv58 | NPC 3654G（田園郡）', npcGil: 3654 },
+  gagana_leather:       { tc: '鉗嘴鱷革', en: 'Gagana Leather', src: 'craft', note: '製革 Lv61 | NPC 3843G（神拳痕）', npcGil: 3843 },
+  chimera_leather:      { tc: '亞拉戈高位合成獸革', en: 'High Allagan Chimera Leather', src: 'craft', note: '製革 Lv55 (秘笈1)' },
+  linen_yarn:           { tc: '亞麻線', en: 'Linen Yarn', src: 'craft', note: '裁衣 Lv32（產2）| NPC 186G（妖精族）', npcGil: 186 },
+  cotton_yarn:          { tc: '草棉線', en: 'Cotton Yarn', src: 'craft', note: '裁衣 Lv12（產2）' },
+  beeswax:              { tc: '蜂蠟', en: 'Beeswax', src: 'craft', note: '煉金 Lv10 | NPC 14G（房區素材商）', npcGil: 14 },
+  linen_canvas:         { tc: '亞麻帆布', en: 'Linen Canvas', src: 'craft', note: '裁衣 Lv36' },
+  silk_thread:          { tc: '天蠶絲', en: 'Silk Thread', src: 'craft', note: '裁衣 Lv50★（產2）' },
+  vanya_silk:           { tc: '梵雅絲綢', en: 'Vanya Silk', src: 'craft', note: '裁衣 Lv50★★' },
+  farreach_canvas:      { tc: '致遠帆布', en: 'Farreach Canvas', src: 'craft', note: '裁衣 Lv53 (秘笈1)' },
+  horn_glue:            { tc: '鬼膠', en: 'Horn Glue', src: 'craft', note: '煉金 Lv30' },
+  linseed_oil:          { tc: '亞麻油', en: 'Linseed Oil', src: 'craft', note: '煉金 Lv29' },
+  varnish:              { tc: '清漆', en: 'Varnish', src: 'craft', note: '煉金 Lv41' },
+  void_glue:            { tc: '黑膠', en: 'Void Glue', src: 'craft', note: '煉金 Lv51 | NPC 3672G（田園郡）', npcGil: 3672 },
+  wing_glue:            { tc: '翼膠', en: 'Wing Glue', src: 'craft', note: '煉金 Lv55 | NPC 3960G（田園郡）', npcGil: 3960 },
+  natron:               { tc: '泡鹼', en: 'Natron', src: 'craft', note: '煉金 Lv25' },
+  clear_glass_lens:     { tc: '玻璃板', en: 'Clear Glass Lens', src: 'craft', note: '煉金 Lv28 | NPC 53G（房區素材商）', npcGil: 53 },
+  tempered_glass:       { tc: '強化玻璃板', en: 'Tempered Glass', src: 'craft', note: '煉金 Lv60★ (秘笈4)' },
+  enchanted_hardsilver_ink:{ tc: '硬銀附魔墨水', en: 'Enchanted Hardsilver Ink', src: 'craft', note: '煉金 Lv54 | NPC 3402G（田園郡）', npcGil: 3402 },
+  holy_water:           { tc: '聖水', en: 'Holy Water', src: 'craft', note: '煉金 Lv52（產3）| NPC 2236G（田園郡）', npcGil: 2236 },
+  hallowed_water:       { tc: '聖別聖水', en: 'Hallowed Water', src: 'craft', note: '煉金 Lv56（產3）' },
+  astral_oil:           { tc: '星極油', en: 'Astral Oil', src: 'craft', note: '煉金 Lv60★（產4・秘笈3）' },
+
+  vivianite:            { tc: '藍鐵礦', en: 'Vivianite', src: 'voyage', note: '飛空艇 雲海01~02 / 潛水艇探索' },
+  raw_celestine:        { tc: '蒼天石原石', en: 'Raw Celestine', src: 'voyage', note: '飛空艇 雲海08~10 / 潛水艇探索' },
+  chimera_hide:         { tc: '合成生物的粗皮', en: 'Chemically Treated Chimera Hide', src: 'voyage', note: '飛空艇 雲海11~13 / 潛水艇探索' },
+  cassia_log:           { tc: '鐵刀木原木', en: 'Cassia Log', src: 'voyage', note: '飛空艇 雲海14~24 / 潛水艇探索' },
+  red_moko_grass:       { tc: '紅莫柯草', en: 'Red Moko Grass', src: 'voyage', note: '飛空艇 雲海03~04 / 潛水艇探索' },
+  kamacite_ore:         { tc: '鐵隕石礦', en: 'Kamacite Ore', src: 'voyage', note: '潛水艇 溺沒海等深海探索' },
+  cryptomeria_log:      { tc: '柳杉原木', en: 'Cryptomeria Log', src: 'voyage', note: '潛水艇 灰海/翠浪海等探索' },
+  pure_titanium_ore:    { tc: '純白鈦礦', en: 'Pure Titanium Ore', src: 'voyage', note: '潛水艇 灰海/翠浪海等探索' },
+
+  coke:                 { tc: '焦炭', en: 'Coke', src: 'gc', note: '軍票 ×200 / 藏寶圖', gcCost: 200 },
+  hardened_sap:         { tc: '樹汁塊', en: 'Hardened Sap', src: 'gc', note: '軍票 ×200 / 鳥人幣 / 藏寶圖', gcCost: 200 },
+  animal_fat:           { tc: '獸脂', en: 'Animal Fat', src: 'gc', note: '軍票 ×200 / 鳥人幣 / 藏寶圖', gcCost: 200 },
+  potash:               { tc: '草木灰', en: 'Potash', src: 'gc', note: '軍票 ×200 / 藏寶圖', gcCost: 200 },
+  peacock_ore:          { tc: '孔雀石', en: 'Peacock Ore', src: 'gc', note: '軍票 ×200 / 藏寶圖', gcCost: 200 },
+  aqueous_whetstone:    { tc: '青砥石', en: 'Aqueous Whetstone', src: 'gc', note: '軍票 ×200 / 藏寶圖', gcCost: 200 },
+  emery:                { tc: '剛玉砂', en: 'Emery', src: 'gc', note: '軍票 ×200 / 僱員探險 / 藏寶圖', gcCost: 200 },
+  raziqsand:            { tc: '拉齊克沙', en: 'Raziqsand', src: 'gc', note: '軍票 ×200 / 僱員探險 / 藏寶圖', gcCost: 200 },
+  raziqsap:             { tc: '拉齊克樹汁', en: 'Raziqsap', src: 'gc', note: '軍票 ×200 / 藏寶圖', gcCost: 200 },
+  petrified_log:        { tc: '硅化木', en: 'Petrified Log', src: 'gc', note: '軍票 ×1500 / 鳥人幣×7', gcCost: 1500 },
+  scheelite:            { tc: '白鎢礦', en: 'Scheelite', src: 'gc', note: '軍票 ×1500 / 鳥人幣×7 / 僱員探險', gcCost: 1500 },
+  saurian_skin:         { tc: '蜥蜴的粗皮', en: 'Saurian Skin', src: 'gc', note: '軍票 ×1500 / 鳥人幣×7', gcCost: 1500 },
+  eikon_mythrite:       { tc: '亞拉戈靈銀', en: 'Eikon Mythrite', src: 'gc', note: '軍票兌換 / 藏寶圖 / 道具分解' },
+  eikon_metal:          { tc: '亞拉戈金屬', en: 'Eikon Metal', src: 'gc', note: '軍票兌換 / 藏寶圖 / 道具分解' },
+  glass_fiber:          { tc: '玻璃纖維', en: 'Glass Fiber', src: 'gc', note: '軍票 ×7000 / 莫古力團員兌換 / 寶物庫', gcCost: 7000 },
+  sphalerite:           { tc: '閃鋅礦', en: 'Sphalerite', src: 'scrip', note: '大地紫票 ×10（工票交易員）', scripCost: 10 },
+  carbon_fiber:         { tc: '碳纖維', en: 'Carbon Fiber', src: 'scrip', note: '巧手紫票 ×25（工票交易員）', scripCost: 25 },
+  raziqcoat:            { tc: '拉齊克塗料', en: 'Raziqcoat', src: 'scrip', note: '巧手紫票 / 藏寶圖' },
+
+  yew_log:              { tc: '紫杉原木', en: 'Yew Log', src: 'gather', note: '園藝 Lv19（黑衣森林東部）' },
+  mahogany_log:         { tc: '紅木原木', en: 'Mahogany Log', src: 'gather', note: '園藝 Lv40（東拉諾西亞）' },
+  walnut_log:           { tc: '胡桃原木', en: 'Walnut Log', src: 'gather', note: '園藝 Lv24（黑衣森林南部）' },
+  oak_log:              { tc: '橡木原木', en: 'Oak Log', src: 'gather', note: '園藝 Lv32（黑衣森林北部）' },
+  rosewood_log:         { tc: '紫檀原木', en: 'Rosewood Log', src: 'gather', note: '園藝 Lv46（黑衣森林東部）' },
+  cedar_log:            { tc: '雪松原木', en: 'Cedar Log', src: 'gather', note: '園藝 Lv51（庫爾札斯西部高地）' },
+  dark_chestnut_log:    { tc: '暗栗木原木', en: 'Dark Chestnut Log', src: 'gather', note: '園藝 Lv54（德拉瓦尼亞高地）' },
+  birch_log:            { tc: '樺木原木', en: 'Birch Log', src: 'gather', note: '園藝 Lv58（阿巴拉提亞雲海）' },
+  beech_log:            { tc: '山毛櫸原木', en: 'Beech Log', src: 'gather', note: '園藝 Lv61（基拉巴尼亞邊區）' },
+  flax:                 { tc: '亞麻', en: 'Flax', src: 'gather', note: '園藝 Lv31（黑衣森林南部）' },
+  cotton_boll:          { tc: '草棉', en: 'Cotton Boll', src: 'gather', note: '園藝 Lv14 / NPC 10G' },
+  beehive_chip:         { tc: '蜂巢', en: 'Beehive Chip', src: 'gather', note: '園藝 Lv5 / NPC 5G' },
+  dravanian_mistletoe:  { tc: '德拉瓦尼亞槲寄生', en: 'Dravanian Mistletoe', src: 'gather', note: '園藝 Lv52（翻雲霧海）' },
+  dravanian_spring_water:{ tc: '德拉瓦尼亞天然水', en: 'Dravanian Spring Water', src: 'gather', note: '採掘 Lv52（翻雲霧海）' },
+  abalathian_spring_water:{ tc: '阿巴拉提亞天然水', en: 'Abalathian Spring Water', src: 'gather', note: '採掘 Lv57（阿巴拉提亞雲海）' },
+  abalathian_mistletoe: { tc: '阿巴拉提亞槲寄生', en: 'Abalathian Mistletoe', src: 'timed', note: '限時園藝 Lv58（阿巴拉提亞雲海 ET6:00/18:00）' },
+
+  spruce_log:           { tc: '雲杉原木', en: 'Spruce Log', src: 'timed', note: '限時園藝 Lv50★（庫爾札斯中央 ET9:00）' },
+  scarlet_sap:          { tc: '緋紅樹液', en: 'Scarlet Sap', src: 'timed', note: '限時園藝 Lv50★（黑衣北部 ET3:00）/ 雲海04' },
+  twincoon:             { tc: '蠶繭', en: 'Twincoon', src: 'timed', note: '限時園藝 Lv50★（黑衣東部 ET17:00）' },
+  shroud_tea_leaves:    { tc: '黑衣香茶葉', en: 'Shroud Tea Leaves', src: 'timed', note: '限時園藝 Lv50★（黑衣中央 ET1:00）' },
+  coerthan_tea_leaves:  { tc: '庫爾札斯茶葉', en: 'Coerthan Tea Leaves', src: 'gather', note: '園藝 Lv53（庫爾札斯西部高地）/ NPC 1485G' },
+  seventh_heaven:       { tc: '七重天', en: 'Seventh Heaven', src: 'timed', note: '傳說園藝 Lv60★（翻雲霧海 ET4:00/16:00）' },
+
+  copper_ore:           { tc: '銅礦', en: 'Copper Ore', src: 'npc', note: '採掘 Lv1 / NPC 2G（素材商）' },
+  tin_ore:              { tc: '錫礦', en: 'Tin Ore', src: 'npc', note: '採掘 Lv6 / NPC 2G（素材商）' },
+  iron_ore:             { tc: '鐵礦', en: 'Iron Ore', src: 'npc', note: '採掘 Lv14 / NPC 18G（甲冑行會/地靈商）' },
+  silver_ore:           { tc: '銀礦', en: 'Silver Ore', src: 'gather', note: '採掘 Lv25（南薩納蘭）' },
+  mythril_ore:          { tc: '秘銀礦', en: 'Mythril Ore', src: 'gather', note: '採掘 Lv34（南薩納蘭）' },
+  electrum_ore:         { tc: '綠金礦', en: 'Electrum Ore', src: 'gather', note: '採掘 Lv43（北薩納蘭）' },
+  cobalt_ore:           { tc: '鈷鐵礦', en: 'Cobalt Ore', src: 'gather', note: '採掘 Lv47（北薩納蘭）' },
+  mythrite_sand:        { tc: '靈銀沙', en: 'Mythrite Sand', src: 'gather', note: '採掘 Lv51（庫爾札斯西部高地）' },
+  mythrite_ore:         { tc: '靈銀礦', en: 'Mythrite Ore', src: 'gather', note: '採掘 Lv52（庫爾札斯西部高地）' },
+  titanium_ore:         { tc: '白鈦礦', en: 'Titanium Ore', src: 'gather', note: '採掘 Lv55（德拉瓦尼亞高地）' },
+  cloud_mica:           { tc: '白雲母', en: 'Cloud Mica', src: 'gather', note: '採掘 Lv56（阿巴拉提亞雲海）' },
+  hardsilver_sand:      { tc: '硬銀沙', en: 'Hardsilver Sand', src: 'gather', note: '採掘 Lv56（翻雲霧海）' },
+  hardsilver_ore:       { tc: '硬銀礦', en: 'Hardsilver Ore', src: 'gather', note: '採掘 Lv57（翻雲霧海）' },
+  aurum_regis_sand:     { tc: '皇金沙', en: 'Aurum Regis Sand', src: 'gather', note: '採掘 Lv59（德拉瓦尼亞低地）/ NPC 879G' },
+  koppranickel_sand:    { tc: '白銅沙', en: 'Koppranickel Sand', src: 'gather', note: '採掘 Lv61（基拉巴尼亞邊區）' },
+  molybdenum_ore:       { tc: '鉬礦', en: 'Molybdenum Ore', src: 'gather', note: '採掘 Lv70（基拉巴尼亞湖區）' },
+  alumen:               { tc: '明礬', en: 'Alumen', src: 'gather', note: '採掘 Lv19（東薩納蘭）' },
+  black_alumen:         { tc: '黑明礬', en: 'Black Alumen', src: 'gather', note: '採掘 Lv40（黑衣森林南部）' },
+  gyr_abanian_alumen:   { tc: '基拉巴尼亞明礬', en: 'Gyr Abanian Alumen', src: 'gather', note: '採掘 Lv61（基拉巴尼亞邊區）' },
+  raw_amber:            { tc: '琥珀原石', en: 'Raw Amber', src: 'gather', note: '採掘 Lv44（東拉諾西亞）' },
+  silex:                { tc: '硅砂', en: 'Silex', src: 'gather', note: '採掘 Lv27（東薩納蘭）' },
+  effervescent_water:   { tc: '發泡水', en: 'Effervescent Water', src: 'gather', note: '採掘 Lv24（黑衣森林南部）' },
+  rock_salt:            { tc: '岩鹽', en: 'Rock Salt', src: 'npc', note: '採掘 Lv12 / NPC 3G（素材商）' },
+  bomb_ash:             { tc: '爆彈怪的灰', en: 'Bomb Ash', src: 'npc', note: '採掘 Lv26 / NPC 82G（地靈族雜用商人）' },
+  grenade_ash:          { tc: '榴彈怪的灰', en: 'Grenade Ash', src: 'npc', note: '採掘 Lv40 / NPC 216G（地靈族雜用商人）' },
+  raw_larimar:          { tc: '海紋石原石', en: 'Raw Larimar', src: 'gather', note: '採掘 Lv53（庫爾札斯西部高地）' },
+  raw_topaz:            { tc: '黃玉原石', en: 'Raw Topaz', src: 'timed', note: '限時採掘 Lv50（北薩納蘭等）' },
+  raw_triphane:         { tc: '鋰輝石原石', en: 'Raw Triphane', src: 'gather', note: '採掘 Lv61（基拉巴尼亞邊區）' },
+  raw_rhodonite:        { tc: '薔薇輝石原石', en: 'Raw Rhodonite', src: 'gather', note: '採掘 Lv69（延夏）' },
+  stiperstone:          { tc: '砥石原石', en: 'Stiperstone', src: 'gather', note: '採掘 Lv62（紅玉海）/ 藏寶圖' },
+  violet_quartz:        { tc: '紫石英', en: 'Violet Quartz', src: 'gather', note: '採掘 Lv59（德拉瓦尼亞低地）' },
+  native_gold:          { tc: '自然金', en: 'Native Gold', src: 'gather', note: '採掘 Lv49（高地拉諾西亞）/ 雲海06' },
+
+  darksteel_ore:        { tc: '玄鐵礦', en: 'Darksteel Ore', src: 'timed', note: '限時採掘 Lv50★（庫爾札斯中央 ET1:00）' },
+  gold_ore:             { tc: '金礦', en: 'Gold Ore', src: 'timed', note: '限時採掘 Lv50★（北薩納蘭 ET9:00）/ 雲海02,08' },
+  platinum_ore:         { tc: '白金礦', en: 'Platinum Ore', src: 'timed', note: '限時採掘 Lv50★（南薩納蘭 ET4:00）' },
+  ferberite:            { tc: '黑鎢礦', en: 'Ferberite', src: 'timed', note: '限時採掘 Lv50★（北薩納蘭 ET3:00）/ 雲海01,07' },
+  adamantite_ore:       { tc: '精金礦', en: 'Adamantite Ore', src: 'timed', note: '限時採掘 Lv60（魔大陸 ET11:00/23:00）' },
+  aurum_regis_ore:      { tc: '皇金礦', en: 'Aurum Regis Ore', src: 'timed', note: '限時採掘 Lv60★（魔大陸 ET0:00/12:00）' },
+  lumythrite_ore:       { tc: '輝靈銀礦', en: 'Lumythrite Ore', src: 'timed', note: '限時採掘 Lv60★（翻雲霧海 ET10:00/22:00）' },
+  smithsonite_ore:      { tc: '菱鋅礦', en: 'Smithsonite Ore', src: 'timed', note: '限時採掘 Lv60★（德拉瓦尼亞低地 ET8:00/20:00）' },
+  astral_moraine:       { tc: '星極冰磧石', en: 'Astral Moraine', src: 'timed', note: '傳說採掘 Lv60★（庫爾札斯西部 ET0:00/12:00）' },
+  dawnborne_aethersand: { tc: '曉光靈砂', en: 'Dawnborne Aethersand', src: 'timed', note: '✨限時精選（Lv56~60 收藏品精選）' },
+
+  boar_hide:            { tc: '野豬的粗皮', en: 'Boar Hide', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv33' },
+  hippogryph_skin:      { tc: '駿鷹的粗皮', en: 'Hippogryph Skin', src: 'hunt', note: '怪物掉落 / 僱員探索 Lv50' },
+  uraeus_skin:          { tc: '水蜥的粗皮', en: 'Uraeus Skin', src: 'hunt', note: '放浪神古神殿寶箱 / 理符 / 僱員' },
+  wyvern_skin:          { tc: '飛龍的粗皮', en: 'Wyvern Skin', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv52' },
+  dhalmel_hide:         { tc: '長頸駝的粗皮', en: 'Dhalmel Hide', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv55' },
+  dragon_skin:          { tc: '龍的粗皮', en: 'Dragon Skin', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv56' },
+  amphiptere_skin:      { tc: '雙足飛龍的粗皮', en: 'Amphiptere Skin', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv58' },
+  gagana_skin:          { tc: '鉗嘴鱷的粗皮', en: 'Gagana Skin', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv61' },
+  aldgoat_horn:         { tc: '山羊角', en: 'Aldgoat Horn', src: 'hunt', note: '怪物掉落 / 戰鬥僱員 / NPC 238G（鳥人族）' },
+  gelato_flesh:         { tc: '明膠怪的肉', en: 'Gelato Flesh', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv51' },
+  pudding_flesh:        { tc: '布丁怪的肉', en: 'Pudding Flesh', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv46' },
+  wyvern_wing:          { tc: '飛龍的翼膜', en: 'Wyvern Wing', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv53' },
+  ahriman_wing:         { tc: '冥鬼之翼', en: 'Ahriman Wing', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv46' },
+  dhalmel_saliva:       { tc: '長頸駝的唾液', en: 'Dhalmel Saliva', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv56' },
+  bear_fat:             { tc: '熊脂', en: 'Bear Fat', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv53' },
+  basilisk_egg:         { tc: '毒蜥蜴蛋', en: 'Basilisk Egg', src: 'hunt', note: '怪物掉落 / 採掘 Lv46（北薩納蘭）' },
+  terebinth:            { tc: '松節油', en: 'Terebinth', src: 'npc', note: 'NPC 60G（各地素材商）' },
+
+  fire_shard:           { tc: '火之碎晶', en: 'Fire Shard', src: 'crystal', note: '採集 / 僱員 / 分解' },
+  ice_shard:            { tc: '冰之碎晶', en: 'Ice Shard', src: 'crystal', note: '採集 / 僱員 / 分解' },
+  wind_shard:           { tc: '風之碎晶', en: 'Wind Shard', src: 'crystal', note: '採集 / 僱員 / 分解' },
+  earth_shard:          { tc: '土之碎晶', en: 'Earth Shard', src: 'crystal', note: '採集 / 僱員 / 分解' },
+  lightning_shard:      { tc: '雷之碎晶', en: 'Lightning Shard', src: 'crystal', note: '採集 / 僱員 / 分解' },
+  water_shard:          { tc: '水之碎晶', en: 'Water Shard', src: 'crystal', note: '採集 / 僱員 / 分解' },
+  fire_crystal:         { tc: '火之水晶', en: 'Fire Crystal', src: 'crystal', note: '採集 / 精選 / 遠航探索' },
+  ice_crystal:          { tc: '冰之水晶', en: 'Ice Crystal', src: 'crystal', note: '採集 / 精選 / 遠航探索' },
+  wind_crystal:         { tc: '風之水晶', en: 'Wind Crystal', src: 'crystal', note: '採集 / 精選 / 遠航探索' },
+  earth_crystal:        { tc: '土之水晶', en: 'Earth Crystal', src: 'crystal', note: '採集 / 精選 / 遠航探索' },
+  lightning_crystal:    { tc: '雷之水晶', en: 'Lightning Crystal', src: 'crystal', note: '採集 / 精選 / 遠航探索' },
+  water_crystal:        { tc: '水之水晶', en: 'Water Crystal', src: 'crystal', note: '採集 / 精選 / 遠航探索' },
+  fire_cluster:         { tc: '火之晶簇', en: 'Fire Cluster', src: 'crystal', note: '限時採集 / 精選' },
+  ice_cluster:          { tc: '冰之晶簇', en: 'Ice Cluster', src: 'crystal', note: '限時採集 / 精選' },
+  wind_cluster:         { tc: '風之晶簇', en: 'Wind Cluster', src: 'crystal', note: '限時採集 / 精選' },
+  earth_cluster:        { tc: '土之晶簇', en: 'Earth Cluster', src: 'crystal', note: '限時採集 / 精選' },
+  lightning_cluster:    { tc: '雷之晶簇', en: 'Lightning Cluster', src: 'crystal', note: '限時採集 / 精選' },
+  water_cluster:        { tc: '水之晶簇', en: 'Water Cluster', src: 'crystal', note: '限時採集 / 精選' }
+};
+
+const RECIPES = {
+  yew_lumber:           { yield: 1, mats: { yew_log: 3, wind_shard: 2 } },
+  mahogany_lumber:      { yield: 1, mats: { mahogany_log: 3, wind_shard: 5 } },
+  walnut_lumber:        { yield: 1, mats: { walnut_log: 3, wind_shard: 2 } },
+  oak_lumber:           { yield: 1, mats: { oak_log: 3, wind_shard: 3 } },
+  spruce_lumber:        { yield: 1, mats: { spruce_log: 3, wind_crystal: 3 } },
+  treated_spruce_lumber:{ yield: 1, mats: { spruce_lumber: 2, hardened_sap: 9, wind_cluster: 1 } },
+  rosewood_lumber:      { yield: 1, mats: { rosewood_log: 3, wind_shard: 6 } },
+  cedar_lumber:         { yield: 1, mats: { cedar_log: 5, wind_crystal: 3 } },
+  holy_water:           { yield: 3, mats: { dravanian_spring_water: 2, dravanian_mistletoe: 2, water_crystal: 3 } },
+  hallowed_water:       { yield: 3, mats: { abalathian_spring_water: 2, abalathian_mistletoe: 2, water_crystal: 5 } },
+  holy_cedar_lumber:    { yield: 1, mats: { cedar_lumber: 1, holy_water: 2, wind_crystal: 3 } },
+  ancient_lumber:       { yield: 1, mats: { petrified_log: 1, scarlet_sap: 1, wind_cluster: 2, ice_cluster: 1 } },
+  dark_chestnut_lumber: { yield: 1, mats: { dark_chestnut_log: 5, wind_crystal: 4 } },
+  hallowed_chestnut_lumber:{ yield: 1, mats: { dark_chestnut_lumber: 1, hallowed_water: 2, wind_crystal: 5 } },
+  birch_lumber:         { yield: 1, mats: { birch_log: 5, wind_crystal: 5 } },
+  cassia_lumber:        { yield: 1, mats: { cassia_log: 3, hardened_sap: 9, wind_cluster: 2, ice_cluster: 1 } },
+  astral_oil:           { yield: 4, mats: { seventh_heaven: 2, astral_moraine: 2, bear_fat: 1, water_cluster: 2, lightning_cluster: 1 } },
+  cassia_block:         { yield: 1, mats: { cassia_lumber: 1, astral_oil: 1, dawnborne_aethersand: 1, wind_cluster: 2, ice_cluster: 1 } },
+  beech_lumber:         { yield: 1, mats: { beech_log: 4, wind_crystal: 3 } },
+  cryptomeria_lumber:   { yield: 1, mats: { cryptomeria_log: 3, hardened_sap: 9, wind_crystal: 6, ice_crystal: 6 } },
+
+  bronze_ingot:         { yield: 1, mats: { copper_ore: 2, tin_ore: 1, fire_shard: 1 } },
+  bronze_rivets:        { yield: 1, mats: { bronze_ingot: 1, fire_shard: 1 } },
+  iron_ingot:           { yield: 1, mats: { iron_ore: 3, fire_shard: 1 } },
+  iron_nails:           { yield: 1, mats: { iron_ingot: 1, fire_shard: 1 } },
+  iron_rivets:          { yield: 1, mats: { iron_ingot: 1, fire_shard: 1 } },
+  steel_ingot:          { yield: 1, mats: { iron_ore: 2, bomb_ash: 1, fire_shard: 2 } },
+  steel_nails:          { yield: 1, mats: { steel_ingot: 1, fire_shard: 3 } },
+  steel_rivets:         { yield: 1, mats: { steel_ingot: 1, fire_shard: 3 } },
+  steel_plate:          { yield: 1, mats: { steel_ingot: 2, bomb_ash: 1, iron_ore: 2, ice_shard: 3 } },
+  steel_joint_plate:    { yield: 1, mats: { steel_ingot: 1, ice_shard: 3 } },
+  silver_ingot:         { yield: 1, mats: { silver_ore: 3, wind_shard: 2 } },
+  mythril_ingot:        { yield: 1, mats: { mythril_ore: 3, fire_shard: 4 } },
+  mythril_rivets:       { yield: 1, mats: { mythril_ingot: 1, mythril_ore: 3, fire_shard: 5 } },
+  mythril_plate:        { yield: 1, mats: { mythril_ingot: 2, mythril_ore: 3, ice_shard: 4 } },
+  electrum_ingot:       { yield: 1, mats: { electrum_ore: 4, wind_shard: 5 } },
+  cobalt_ingot:         { yield: 1, mats: { cobalt_ore: 2, iron_ore: 1, fire_shard: 4 } },
+  cobalt_nails:         { yield: 1, mats: { cobalt_ingot: 1, cobalt_ore: 2, iron_ore: 1, fire_shard: 5 } },
+  cobalt_rivets:        { yield: 1, mats: { cobalt_ingot: 1, cobalt_ore: 2, iron_ore: 1, fire_shard: 5 } },
+  cobalt_plate:         { yield: 1, mats: { cobalt_ingot: 2, cobalt_ore: 2, iron_ore: 1, ice_shard: 5 } },
+  cobalt_joint_plate:   { yield: 1, mats: { cobalt_ingot: 1, ice_shard: 5 } },
+  cobalt_rings:         { yield: 1, mats: { cobalt_ingot: 1, ice_shard: 5 } },
+  darksteel_nugget:     { yield: 1, mats: { darksteel_ore: 3, fire_crystal: 3 } },
+  darksteel_ingot:      { yield: 1, mats: { darksteel_nugget: 2, darksteel_ore: 3, coke: 9, fire_cluster: 1 } },
+  darksteel_rivets:     { yield: 1, mats: { darksteel_nugget: 1, darksteel_ore: 3, fire_crystal: 3 } },
+  darksteel_plate:      { yield: 1, mats: { darksteel_nugget: 2, darksteel_ore: 3, ice_crystal: 3 } },
+  rose_gold_nugget:     { yield: 1, mats: { gold_ore: 3, copper_ore: 1, wind_crystal: 3 } },
+  rose_gold_ingot:      { yield: 1, mats: { rose_gold_nugget: 2, peacock_ore: 9, wind_cluster: 1 } },
+  gold_ingot:           { yield: 1, mats: { gold_ore: 1, native_gold: 1, raziqsand: 1, wind_cluster: 2, fire_cluster: 1 } },
+  platinum_nugget:      { yield: 1, mats: { platinum_ore: 3, wind_cluster: 2, fire_cluster: 1 } },
+  platinum_ingot:       { yield: 1, mats: { platinum_ore: 2, raziqsap: 9, wind_cluster: 2, fire_cluster: 2 } },
+  wolfram_ingot:        { yield: 1, mats: { scheelite: 1, ferberite: 1, cobalt_ore: 1, fire_cluster: 2, earth_cluster: 1 } },
+  wolfram_square:       { yield: 1, mats: { scheelite: 1, ferberite: 1, cobalt_ore: 1, ice_cluster: 2, earth_cluster: 1 } },
+  garlond_steel:        { yield: 1, mats: { vivianite: 3, coke: 9, cobalt_ore: 3, fire_cluster: 1, earth_cluster: 1 } },
+  galvanized_garlond_steel: { yield: 1, mats: { vivianite: 3, sphalerite: 2, cobalt_ore: 2, coke: 9, fire_cluster: 2, earth_cluster: 2 } },
+  mythrite_nugget:      { yield: 1, mats: { mythrite_sand: 5, mythril_ore: 1, fire_crystal: 3 } },
+  mythrite_rivets:      { yield: 1, mats: { mythrite_nugget: 1, ice_crystal: 3 } },
+  mythrite_ingot:       { yield: 1, mats: { mythrite_ore: 4, mythrite_nugget: 1, fire_crystal: 3 } },
+  titanium_nugget:      { yield: 1, mats: { titanium_ore: 5, grenade_ash: 1, fire_crystal: 4 } },
+  titanium_ingot:       { yield: 1, mats: { cloud_mica: 4, titanium_nugget: 1, fire_crystal: 5 } },
+  hardsilver_nugget:    { yield: 1, mats: { hardsilver_sand: 5, silver_ore: 1, wind_crystal: 4 } },
+  hardsilver_ingot:     { yield: 1, mats: { hardsilver_ore: 4, hardsilver_nugget: 1, wind_crystal: 5 } },
+  adamantite_nugget:    { yield: 1, mats: { adamantite_ore: 5, fire_crystal: 5 } },
+  adamantite_rivets:    { yield: 1, mats: { adamantite_nugget: 1, ice_crystal: 5 } },
+  aurum_regis_nugget:   { yield: 1, mats: { aurum_regis_sand: 5, gold_ore: 1, wind_crystal: 5 } },
+  aurum_regis_ingot:    { yield: 1, mats: { aurum_regis_ore: 2, aurum_regis_nugget: 1, violet_quartz: 1, raziqcoat: 5, wind_cluster: 2, fire_cluster: 2 } },
+  high_mythrite_ingot:  { yield: 1, mats: { eikon_mythrite: 2, lumythrite_ore: 3, mythrite_ore: 2, fire_cluster: 3, earth_cluster: 2 } },
+  eikon_iron_ingot:     { yield: 1, mats: { eikon_metal: 2, smithsonite_ore: 3, iron_ore: 3, wind_cluster: 3, fire_cluster: 2 } },
+  koppranickel_nugget:  { yield: 1, mats: { koppranickel_sand: 4, copper_ore: 1, wind_crystal: 3 } },
+  molybdenum_ingot:     { yield: 1, mats: { molybdenum_ore: 4, cobalt_ore: 1, fire_crystal: 5 } },
+  pure_titanium_plate:  { yield: 1, mats: { pure_titanium_ore: 3, coke: 9, fire_crystal: 6, earth_crystal: 6 } },
+  celestine:            { yield: 1, mats: { raw_celestine: 3, aqueous_whetstone: 9, wind_cluster: 1, fire_cluster: 1 } },
+  kamacite:             { yield: 1, mats: { kamacite_ore: 3, coke: 9, cobalt_ore: 3, fire_crystal: 7, earth_crystal: 7 } },
+  basilisk_whetstone:   { yield: 1, mats: { basilisk_egg: 1, wind_shard: 5 } },
+  larimar:              { yield: 1, mats: { raw_larimar: 3, basilisk_whetstone: 1, wind_crystal: 4 } },
+  topaz:                { yield: 1, mats: { raw_topaz: 1, emery: 1, wind_cluster: 2, fire_cluster: 1 } },
+  triphane:             { yield: 1, mats: { raw_triphane: 3, stiperstone: 1, wind_crystal: 3 } },
+  rhodonite:            { yield: 1, mats: { raw_rhodonite: 3, stiperstone: 1, wind_crystal: 6 } },
+
+  boar_leather:         { yield: 1, mats: { boar_hide: 1, alumen: 1, earth_shard: 4 } },
+  hippogryph_leather:   { yield: 1, mats: { hippogryph_skin: 1, black_alumen: 1, earth_crystal: 3 } },
+  hard_hippogryph_leather: { yield: 1, mats: { hippogryph_leather: 2, animal_fat: 9, earth_cluster: 1 } },
+  saurian_leather:      { yield: 1, mats: { saurian_skin: 1, shroud_tea_leaves: 1, earth_cluster: 2, wind_cluster: 1 } },
+  uraeus_leather:       { yield: 1, mats: { uraeus_skin: 1, black_alumen: 1, earth_crystal: 1 } },
+  wyvern_leather:       { yield: 1, mats: { wyvern_skin: 3, coerthan_tea_leaves: 1, earth_crystal: 3 } },
+  dhalmel_leather:      { yield: 1, mats: { dhalmel_hide: 3, dark_chestnut_log: 1, earth_crystal: 4 } },
+  dragon_leather:       { yield: 1, mats: { dragon_skin: 3, dark_chestnut_log: 1, earth_crystal: 5 } },
+  amphiptere_leather:   { yield: 1, mats: { amphiptere_skin: 3, dark_chestnut_log: 1, earth_crystal: 5 } },
+  gagana_leather:       { yield: 1, mats: { gagana_skin: 3, gyr_abanian_alumen: 1, earth_crystal: 3 } },
+  chimera_leather:      { yield: 1, mats: { chimera_hide: 3, animal_fat: 9, black_alumen: 3, earth_cluster: 1, wind_cluster: 1 } },
+  linen_yarn:           { yield: 2, mats: { flax: 2, lightning_shard: 2 } },
+  cotton_yarn:          { yield: 2, mats: { cotton_boll: 2, lightning_shard: 1 } },
+  beeswax:              { yield: 1, mats: { beehive_chip: 3, water_shard: 1 } },
+  linen_canvas:         { yield: 1, mats: { linen_yarn: 2, cotton_yarn: 1, beeswax: 1, lightning_shard: 4 } },
+  silk_thread:          { yield: 2, mats: { twincoon: 2, effervescent_water: 1, lightning_crystal: 3 } },
+  vanya_silk:           { yield: 1, mats: { silk_thread: 2, potash: 9, lightning_cluster: 1 } },
+  farreach_canvas:      { yield: 1, mats: { red_moko_grass: 3, potash: 9, lightning_cluster: 1, wind_cluster: 1 } },
+  horn_glue:            { yield: 1, mats: { aldgoat_horn: 2, water_shard: 3 } },
+  linseed_oil:          { yield: 1, mats: { flax: 2, water_shard: 3 } },
+  varnish:              { yield: 1, mats: { raw_amber: 2, linseed_oil: 1, terebinth: 1, water_shard: 5 } },
+  void_glue:            { yield: 1, mats: { gelato_flesh: 3, pudding_flesh: 2, water_crystal: 3 } },
+  wing_glue:            { yield: 1, mats: { wyvern_wing: 3, ahriman_wing: 2, dhalmel_saliva: 2, water_crystal: 4 } },
+  natron:               { yield: 1, mats: { effervescent_water: 1, rock_salt: 1, water_shard: 2 } },
+  clear_glass_lens:     { yield: 1, mats: { silex: 1, natron: 1, water_shard: 3 } },
+  tempered_glass:       { yield: 1, mats: { glass_fiber: 1, carbon_fiber: 1, silex: 3, natron: 1, effervescent_water: 1, rock_salt: 1, water_crystal: 7, lightning_crystal: 7 } },
+  enchanted_hardsilver_ink:{ yield: 1, mats: { hardsilver_sand: 4, dhalmel_saliva: 2, dravanian_spring_water: 1, water_crystal: 4 } }
+};
+
+const AIRSHIP_TIERS = [
+  {
+    id: 'bronco', code: 'Lv.1', name: '野馬級', rank: 1, comp: 3, blueprint: '初始配方',
+    parts: [
+      { id: 'bronco_hull', slot: '船體', tc: '野馬級船體', stats: { surv: 0, retr: 0, speed: 0, range: 80, favor: -10 },
+        phases: [
+          { yew_lumber: 18, mahogany_lumber: 18, iron_nails: 18, cobalt_ingot: 18 },
+          { spruce_lumber: 18, bronze_rivets: 18, mythril_plate: 18, electrum_ingot: 18 },
+          { cobalt_rivets: 18, darksteel_plate: 18, boar_leather: 18, linen_canvas: 18, varnish: 18, horn_glue: 18 }
+        ] },
+      { id: 'bronco_rigging', slot: '舾裝', tc: '野馬級氣囊', stats: { surv: 0, retr: -10, speed: 80, range: -10, favor: 0 },
+        phases: [
+          { rosewood_lumber: 21, darksteel_nugget: 21, iron_nails: 21, iron_rivets: 21 },
+          { iron_ingot: 21, iron_rivets: 21, steel_ingot: 21, steel_rivets: 21 },
+          { darksteel_ingot: 6, steel_rivets: 12, saurian_leather: 6, hard_hippogryph_leather: 6, linen_canvas: 12, vanya_silk: 6 }
+        ] },
+      { id: 'bronco_forecastle', slot: '船首', tc: '野馬級船首', stats: { surv: 80, retr: 0, speed: 0, range: 0, favor: 80 },
+        phases: [
+          { steel_ingot: 24, steel_rivets: 24, cobalt_joint_plate: 24, cobalt_ingot: 24 },
+          { iron_rivets: 24, steel_ingot: 24, steel_joint_plate: 24, darksteel_ingot: 6 },
+          { mythril_rivets: 30, darksteel_plate: 6, silver_ingot: 30 }
+        ] },
+      { id: 'bronco_aftcastle', slot: '船尾', tc: '野馬級船尾', stats: { surv: -10, retr: 80, speed: -10, range: 0, favor: 0 },
+        phases: [
+          { steel_rivets: 24, cobalt_ingot: 24, steel_ingot: 24, cobalt_joint_plate: 24 },
+          { steel_ingot: 30, darksteel_ingot: 6, iron_rivets: 30, steel_joint_plate: 30 },
+          { mythril_rivets: 30, darksteel_plate: 12, silver_ingot: 30 }
+        ] }
+    ]
+  },
+  {
+    id: 'invincible', code: 'Lv.2', name: '無敵級', rank: 5, comp: 6, blueprint: '飛空艇設計圖2',
+    parts: [
+      { id: 'inv_hull', slot: '船體', tc: '無敵級船體', stats: { surv: 0, retr: 0, speed: 0, range: 94, favor: -14 },
+        phases: [
+          { walnut_lumber: 18, spruce_lumber: 18, iron_nails: 18, garlond_steel: 9 },
+          { cedar_lumber: 9, iron_rivets: 18, mythril_plate: 18, electrum_ingot: 18, horn_glue: 18 },
+          { mythril_rivets: 18, cobalt_ingot: 18, rose_gold_ingot: 21, varnish: 18 }
+        ] },
+      { id: 'inv_rigging', slot: '舾裝', tc: '無敵級螺旋槳', stats: { surv: 0, retr: -14, speed: 94, range: -14, favor: 0 },
+        phases: [
+          { treated_spruce_lumber: 12, darksteel_nugget: 21, iron_nails: 21, iron_rivets: 21 },
+          { steel_ingot: 21, steel_rivets: 21, darksteel_ingot: 12, cobalt_rivets: 21 },
+          { darksteel_ingot: 12, garlond_steel: 9, steel_rivets: 21, electrum_ingot: 21 }
+        ] },
+      { id: 'inv_forecastle', slot: '船首', tc: '無敵級船首', stats: { surv: 94, retr: 0, speed: 0, range: 0, favor: 94 },
+        phases: [
+          { steel_ingot: 30, steel_rivets: 30, cobalt_joint_plate: 30, garlond_steel: 9 },
+          { steel_rivets: 30, steel_joint_plate: 30, darksteel_ingot: 12 },
+          { ancient_lumber: 9, mythril_rivets: 30, silver_ingot: 30 }
+        ] },
+      { id: 'inv_aftcastle', slot: '船尾', tc: '無敵級船尾', stats: { surv: -14, retr: 94, speed: -14, range: 0, favor: 0 },
+        phases: [
+          { steel_rivets: 24, garlond_steel: 9, steel_ingot: 24, cobalt_joint_plate: 24 },
+          { steel_ingot: 30, darksteel_ingot: 9, steel_joint_plate: 30, cobalt_ingot: 30 },
+          { ancient_lumber: 9, mythril_rivets: 30, cobalt_ingot: 30, silver_ingot: 30 }
+        ] }
+    ]
+  },
+  {
+    id: 'enterprise', code: 'Lv.3', name: '企業級', rank: 15, comp: 11, blueprint: '飛空艇設計圖3',
+    parts: [
+      { id: 'ent_hull', slot: '船體', tc: '企業級船體', stats: { surv: 0, retr: 0, speed: 0, range: 108, favor: -18 },
+        phases: [
+          { oak_lumber: 24, spruce_lumber: 24, steel_nails: 24, garlond_steel: 9 },
+          { ancient_lumber: 24, iron_rivets: 24, steel_plate: 24, electrum_ingot: 24 },
+          { cobalt_rivets: 24, cobalt_ingot: 24, uraeus_leather: 24, farreach_canvas: 9, varnish: 18, void_glue: 9 }
+        ] },
+      { id: 'ent_rigging', slot: '舾裝', tc: '企業級氣囊', stats: { surv: 0, retr: -18, speed: 108, range: -18, favor: 0 },
+        phases: [
+          { treated_spruce_lumber: 12, garlond_steel: 9, steel_nails: 21, steel_rivets: 21 },
+          { steel_ingot: 21, steel_rivets: 21, cobalt_ingot: 21, darksteel_rivets: 21 },
+          { darksteel_ingot: 18, mythril_rivets: 18, wyvern_leather: 18, farreach_canvas: 9 }
+        ] },
+      { id: 'ent_forecastle', slot: '船首', tc: '企業級船首', stats: { surv: 108, retr: 0, speed: 0, range: 0, favor: 108 },
+        phases: [
+          { steel_ingot: 30, cobalt_rivets: 30, cobalt_joint_plate: 30, garlond_steel: 9 },
+          { steel_rivets: 30, mythrite_ingot: 18, steel_joint_plate: 30, darksteel_ingot: 9 },
+          { mythril_rivets: 30, darksteel_plate: 9, mythril_ingot: 30, rose_gold_ingot: 18, clear_glass_lens: 30 }
+        ] },
+      { id: 'ent_aftcastle', slot: '船尾', tc: '企業級船尾', stats: { surv: -18, retr: 108, speed: -18, range: 0, favor: 0 },
+        phases: [
+          { steel_rivets: 24, cobalt_ingot: 24, steel_ingot: 24, garlond_steel: 9 },
+          { mythril_rivets: 30, mythrite_ingot: 18, cobalt_joint_plate: 30, darksteel_ingot: 9 },
+          { mythril_rivets: 30, wolfram_ingot: 18, darksteel_plate: 18, mythril_ingot: 30, clear_glass_lens: 30 }
+        ] }
+    ]
+  },
+  {
+    id: 'invincible2', code: 'Lv.4', name: '無敵改級', rank: 25, comp: 16, blueprint: '飛空艇設計圖4',
+    parts: [
+      { id: 'inv2_hull', slot: '船體', tc: '無敵改級船體', stats: { surv: 0, retr: 0, speed: 0, range: 122, favor: -22 },
+        phases: [
+          { walnut_lumber: 24, spruce_lumber: 24, iron_nails: 24, garlond_steel: 9 },
+          { holy_cedar_lumber: 12, cobalt_rivets: 24, cobalt_plate: 24, rose_gold_ingot: 24, void_glue: 12 },
+          { cobalt_rivets: 30, mythrite_ingot: 18, celestine: 9, varnish: 30 }
+        ] },
+      { id: 'inv2_rigging', slot: '舾裝', tc: '無敵改級螺旋槳', stats: { surv: 0, retr: -22, speed: 122, range: -22, favor: 0 },
+        phases: [
+          { ancient_lumber: 12, steel_nails: 30, darksteel_nugget: 30, mythril_rivets: 30 },
+          { steel_ingot: 30, steel_rivets: 30, cobalt_rivets: 30, darksteel_ingot: 30 },
+          { garlond_steel: 9, mythrite_ingot: 12, darksteel_rivets: 12, celestine: 9 }
+        ] },
+      { id: 'inv2_forecastle', slot: '船首', tc: '無敵改級船首', stats: { surv: 122, retr: 0, speed: 0, range: 0, favor: 122 },
+        phases: [
+          { steel_ingot: 30, steel_rivets: 30, cobalt_joint_plate: 30, garlond_steel: 9 },
+          { steel_rivets: 30, mythrite_ingot: 18, cobalt_joint_plate: 30, darksteel_ingot: 12 },
+          { holy_cedar_lumber: 12, darksteel_rivets: 30, celestine: 9, rose_gold_ingot: 12 }
+        ] },
+      { id: 'inv2_aftcastle', slot: '船尾', tc: '無敵改級船尾', stats: { surv: -22, retr: 122, speed: -22, range: 0, favor: 0 },
+        phases: [
+          { steel_rivets: 30, steel_ingot: 30, cobalt_joint_plate: 30, garlond_steel: 9 },
+          { steel_rivets: 30, mythrite_ingot: 18, cobalt_joint_plate: 30, darksteel_ingot: 12 },
+          { holy_cedar_lumber: 12, cobalt_rivets: 18, darksteel_ingot: 18, celestine: 9, rose_gold_ingot: 12 }
+        ] }
+    ]
+  },
+  {
+    id: 'odyssey', code: 'Lv.5', name: '奧德賽級', rank: 35, comp: 21, blueprint: '飛空艇設計圖5',
+    parts: [
+      { id: 'ody_hull', slot: '船體', tc: '奧德賽級船體', stats: { surv: 0, retr: 0, speed: 0, range: 136, favor: -26 },
+        phases: [
+          { rosewood_lumber: 24, ancient_lumber: 24, cobalt_nails: 24, garlond_steel: 9 },
+          { dark_chestnut_lumber: 12, bronze_rivets: 24, darksteel_plate: 24, mythrite_ingot: 12 },
+          { mythrite_ingot: 12, darksteel_rivets: 21, chimera_leather: 9, farreach_canvas: 9, varnish: 24, wing_glue: 9 }
+        ] },
+      { id: 'ody_rigging', slot: '舾裝', tc: '奧德賽級氣囊', stats: { surv: 0, retr: -26, speed: 136, range: -26, favor: 0 },
+        phases: [
+          { ancient_lumber: 12, garlond_steel: 9, cobalt_nails: 30, cobalt_rivets: 30 },
+          { steel_ingot: 30, steel_rivets: 30, cobalt_ingot: 30, darksteel_rivets: 30 },
+          { darksteel_ingot: 12, darksteel_rivets: 12, dhalmel_leather: 18, chimera_leather: 9, farreach_canvas: 9 }
+        ] },
+      { id: 'ody_forecastle', slot: '船首', tc: '奧德賽級船首', stats: { surv: 136, retr: 0, speed: 0, range: 0, favor: 136 },
+        phases: [
+          { steel_rivets: 30, darksteel_ingot: 21, cobalt_joint_plate: 30, garlond_steel: 9 },
+          { cobalt_rivets: 30, mythrite_ingot: 18, cobalt_joint_plate: 30, darksteel_ingot: 18 },
+          { cobalt_rivets: 18, cobalt_rings: 18, darksteel_plate: 18, celestine: 9, hardsilver_nugget: 15 }
+        ] },
+      { id: 'ody_aftcastle', slot: '船尾', tc: '奧德賽級船尾', stats: { surv: -26, retr: 136, speed: -26, range: 0, favor: 0 },
+        phases: [
+          { mythril_rivets: 30, mythril_ingot: 30, cobalt_joint_plate: 30, garlond_steel: 9 },
+          { cobalt_rivets: 30, mythrite_ingot: 18, cobalt_joint_plate: 30, darksteel_ingot: 30 },
+          { cobalt_rivets: 30, wolfram_ingot: 9, darksteel_plate: 30, hardsilver_nugget: 18, celestine: 9 }
+        ] }
+    ]
+  },
+  {
+    id: 'tatanora', code: 'Lv.6', name: '塔塔諾拉級', rank: 45, comp: 26, blueprint: '飛空艇設計圖6',
+    parts: [
+      { id: 'tat_hull', slot: '船體', tc: '塔塔諾拉級船體', stats: { surv: 0, retr: 0, speed: 0, range: 150, favor: -30 },
+        phases: [
+          { birch_lumber: 24, ancient_lumber: 12, cobalt_nails: 24, garlond_steel: 9 },
+          { cassia_lumber: 9, darksteel_rivets: 24, adamantite_nugget: 24, rose_gold_ingot: 24, void_glue: 9 },
+          { cobalt_rivets: 24, titanium_ingot: 12, celestine: 12, chimera_leather: 9, varnish: 24 }
+        ] },
+      { id: 'tat_rigging', slot: '舾裝', tc: '塔塔諾拉級螺旋槳', stats: { surv: 0, retr: -30, speed: 150, range: -30, favor: 0 },
+        phases: [
+          { cassia_lumber: 9, cobalt_nails: 30, darksteel_nugget: 30, cobalt_rivets: 30 },
+          { adamantite_nugget: 30, cobalt_rivets: 30, darksteel_ingot: 18, darksteel_rivets: 30 },
+          { mythrite_ingot: 15, titanium_ingot: 15, darksteel_rivets: 15, garlond_steel: 9, celestine: 9 }
+        ] },
+      { id: 'tat_forecastle', slot: '船首', tc: '塔塔諾拉級船首', stats: { surv: 150, retr: 0, speed: 0, range: 0, favor: 150 },
+        phases: [
+          { mythril_rivets: 30, adamantite_nugget: 30, cobalt_joint_plate: 30, garlond_steel: 9 },
+          { darksteel_rivets: 30, titanium_ingot: 18, cobalt_joint_plate: 30, darksteel_ingot: 12 },
+          { cassia_lumber: 9, darksteel_rivets: 30, mythrite_ingot: 18, celestine: 9 }
+        ] },
+      { id: 'tat_aftcastle', slot: '船尾', tc: '塔塔諾拉級船尾', stats: { surv: -30, retr: 150, speed: -30, range: 0, favor: 0 },
+        phases: [
+          { cobalt_rivets: 30, adamantite_nugget: 30, cobalt_joint_plate: 30, garlond_steel: 9 },
+          { darksteel_rivets: 30, titanium_ingot: 18, cobalt_joint_plate: 30, darksteel_ingot: 12 },
+          { cassia_lumber: 9, darksteel_rivets: 18, aurum_regis_nugget: 18, celestine: 9, chimera_leather: 9 }
+        ] }
+    ]
+  },
+  {
+    id: 'viltgance', code: 'Lv.7', name: '威爾特甘斯級', rank: 50, comp: 31, blueprint: '飛空艇設計圖7',
+    parts: [
+      { id: 'vil_hull', slot: '船體', tc: '威爾特甘斯級船體', stats: { surv: 0, retr: 0, speed: 0, range: 164, favor: -34 },
+        phases: [
+          { dark_chestnut_lumber: 12, birch_lumber: 12, cobalt_nails: 12, galvanized_garlond_steel: 6 },
+          { cassia_block: 3, adamantite_nugget: 6, hardsilver_ingot: 12, wing_glue: 12 },
+          { darksteel_rivets: 12, titanium_ingot: 12, chimera_leather: 12, varnish: 12 }
+        ] },
+      { id: 'vil_rigging', slot: '舾裝', tc: '威爾特甘斯級靈翼', stats: { surv: 0, retr: -34, speed: 164, range: -34, favor: 0 },
+        phases: [
+          { cassia_block: 3, mythrite_nugget: 12, galvanized_garlond_steel: 6, cobalt_rivets: 12 },
+          { cobalt_rivets: 12, adamantite_nugget: 6, darksteel_rivets: 6, mythrite_ingot: 6 },
+          { titanium_ingot: 12, galvanized_garlond_steel: 6, amphiptere_leather: 12, farreach_canvas: 6 }
+        ] },
+      { id: 'vil_forecastle', slot: '船首', tc: '威爾特甘斯級船首', stats: { surv: 164, retr: 0, speed: 0, range: 0, favor: 164 },
+        phases: [
+          { cobalt_rivets: 12, adamantite_nugget: 6, mythrite_ingot: 12, galvanized_garlond_steel: 6 },
+          { darksteel_rivets: 12, titanium_ingot: 12, titanium_nugget: 6, aurum_regis_nugget: 12 },
+          { cassia_block: 3, darksteel_rivets: 12, celestine: 6, hardsilver_ingot: 12 }
+        ] },
+      { id: 'vil_aftcastle', slot: '船尾', tc: '威爾特甘斯級船尾', stats: { surv: -34, retr: 164, speed: -34, range: 0, favor: 0 },
+        phases: [
+          { cobalt_rivets: 30, adamantite_nugget: 6, titanium_ingot: 12, galvanized_garlond_steel: 6 },
+          { darksteel_rivets: 12, titanium_ingot: 12, cobalt_joint_plate: 12, mythrite_ingot: 12 },
+          { cassia_block: 3, aurum_regis_nugget: 12, chimera_leather: 9, farreach_canvas: 9 }
+        ] }
+    ]
+  }
+];
+
+const SUB_TIERS = [
+  {
+    id: 'shark', code: '1', name: '鯊魚級', rank: 1, comp: 5, blueprint: '初始配方',
+    parts: [
+      { id: 'shark_hull', slot: '船體', tc: '鯊魚級船體', stats: { surv: -10, retr: 30, speed: 20, range: 40, favor: 20 },
+        phases: [
+          { darksteel_plate: 6, darksteel_rivets: 6, cobalt_plate: 18, cobalt_rivets: 18 },
+          { steel_plate: 18, steel_rivets: 18, mythril_rivets: 18, iron_nails: 18 },
+          { ancient_lumber: 9, rosewood_lumber: 18, walnut_lumber: 18, varnish: 18 }
+        ] },
+      { id: 'shark_stern', slot: '船尾', tc: '鯊魚級船尾', stats: { surv: -30, retr: 20, speed: 60, range: 30, favor: 15 },
+        phases: [
+          { darksteel_nugget: 12, darksteel_rivets: 6, cobalt_ingot: 18, cobalt_rivets: 18 },
+          { steel_ingot: 18, steel_rivets: 18, mythril_rivets: 18, iron_rivets: 18 },
+          { garlond_steel: 9, celestine: 9, rose_gold_nugget: 12, horn_glue: 18 }
+        ] },
+      { id: 'shark_bow', slot: '船首', tc: '鯊魚級船首', stats: { surv: 50, retr: 40, speed: 10, range: -20, favor: 15 },
+        phases: [
+          { darksteel_plate: 6, darksteel_rivets: 6, cobalt_plate: 18, cobalt_rivets: 18 },
+          { steel_plate: 18, steel_rivets: 18, mythril_rivets: 18, iron_nails: 18 },
+          { garlond_steel: 9, celestine: 9, clear_glass_lens: 18, varnish: 18 }
+        ] },
+      { id: 'shark_bridge', slot: '艦橋', tc: '鯊魚級艦橋', stats: { surv: 20, retr: 20, speed: 20, range: 20, favor: 20 },
+        phases: [
+          { darksteel_plate: 6, darksteel_rivets: 6, cobalt_plate: 18, cobalt_rivets: 18 },
+          { ancient_lumber: 9, dark_chestnut_lumber: 18, walnut_lumber: 18, horn_glue: 18 },
+          { garlond_steel: 9, celestine: 9, electrum_ingot: 18, clear_glass_lens: 18 }
+        ] }
+    ]
+  },
+  {
+    id: 'unkiu', code: '2', name: '甲鱟級', rank: 15, comp: 9, blueprint: '潛水艇設計圖2',
+    parts: [
+      { id: 'unkiu_hull', slot: '船體', tc: '甲鱟級船體', stats: { surv: 15, retr: 10, speed: 0, range: 60, favor: 15 },
+        phases: [
+          { ancient_lumber: 9, dark_chestnut_lumber: 18, cedar_lumber: 18, horn_glue: 18 },
+          { titanium_ingot: 18, mythrite_ingot: 18, mythrite_rivets: 18, darksteel_plate: 6 },
+          { mythril_rivets: 18, steel_rivets: 18, steel_plate: 18, varnish: 18 }
+        ] },
+      { id: 'unkiu_stern', slot: '船尾', tc: '甲鱟級船尾', stats: { surv: 15, retr: 0, speed: 30, range: 40, favor: 25 },
+        phases: [
+          { garlond_steel: 9, titanium_nugget: 18, mythrite_ingot: 18, mythrite_rivets: 18 },
+          { celestine: 9, hardsilver_ingot: 18, cobalt_ingot: 18, cobalt_rivets: 18 },
+          { steel_rivets: 18, iron_rivets: 18, darksteel_ingot: 6, horn_glue: 18 }
+        ] },
+      { id: 'unkiu_bow', slot: '船首', tc: '甲鱟級船首', stats: { surv: 60, retr: 20, speed: 20, range: -15, favor: 10 },
+        phases: [
+          { garlond_steel: 9, titanium_ingot: 18, mythrite_ingot: 18, mythrite_rivets: 18 },
+          { darksteel_plate: 6, cobalt_plate: 18, cobalt_rivets: 18, iron_nails: 18 },
+          { celestine: 9, electrum_ingot: 18, clear_glass_lens: 18, varnish: 18 }
+        ] },
+      { id: 'unkiu_bridge', slot: '艦橋', tc: '甲鱟級艦橋', stats: { surv: 45, retr: 5, speed: 35, range: 20, favor: 40 },
+        phases: [
+          { garlond_steel: 9, titanium_ingot: 18, mythrite_ingot: 18, mythrite_rivets: 18 },
+          { ancient_lumber: 9, dark_chestnut_lumber: 18, cedar_lumber: 18, horn_glue: 18 },
+          { celestine: 9, hardsilver_ingot: 18, clear_glass_lens: 18, varnish: 18 }
+        ] }
+    ]
+  },
+  {
+    id: 'whale', code: '3', name: '鬚鯨級', rank: 25, comp: 12, blueprint: '潛水艇設計圖3',
+    parts: [
+      { id: 'whale_hull', slot: '船體', tc: '鬚鯨級船體', stats: { surv: -15, retr: 55, speed: 35, range: 15, favor: 20 },
+        phases: [
+          { cassia_lumber: 9, birch_lumber: 18, holy_cedar_lumber: 18, wing_glue: 12 },
+          { garlond_steel: 9, adamantite_nugget: 18, titanium_ingot: 18, mythrite_rivets: 18 },
+          { darksteel_plate: 9, cobalt_plate: 18, cobalt_rivets: 18, varnish: 18 }
+        ] },
+      { id: 'whale_stern', slot: '船尾', tc: '鬚鯨級船尾', stats: { surv: 15, retr: 20, speed: 0, range: 55, favor: 15 },
+        phases: [
+          { garlond_steel: 9, adamantite_nugget: 18, titanium_ingot: 18, mythrite_rivets: 18 },
+          { celestine: 9, aurum_regis_nugget: 18, hardsilver_ingot: 18, wing_glue: 12 },
+          { darksteel_ingot: 9, cobalt_ingot: 18, cobalt_rivets: 18, steel_rivets: 18 }
+        ] },
+      { id: 'whale_bow', slot: '船首', tc: '鬚鯨級船首', stats: { surv: 25, retr: 60, speed: -15, range: 20, favor: 15 },
+        phases: [
+          { garlond_steel: 9, adamantite_nugget: 18, titanium_ingot: 18, mythrite_rivets: 18 },
+          { darksteel_plate: 9, cobalt_plate: 18, cobalt_rivets: 18, steel_nails: 18 },
+          { celestine: 9, aurum_regis_nugget: 18, clear_glass_lens: 18, varnish: 18 }
+        ] },
+      { id: 'whale_bridge', slot: '艦橋', tc: '鬚鯨級艦橋', stats: { surv: 0, retr: 45, speed: 45, range: -20, favor: 50 },
+        phases: [
+          { garlond_steel: 9, adamantite_nugget: 18, titanium_ingot: 18, mythrite_rivets: 18 },
+          { cassia_lumber: 9, birch_lumber: 18, holy_cedar_lumber: 18, wing_glue: 12 },
+          { celestine: 9, hardsilver_ingot: 18, clear_glass_lens: 18, varnish: 18 }
+        ] }
+    ]
+  },
+  {
+    id: 'coelacanth', code: '4', name: '腔棘魚級', rank: 35, comp: 14, blueprint: '潛水艇設計圖4',
+    parts: [
+      { id: 'coel_hull', slot: '船體', tc: '腔棘魚級船體', stats: { surv: 40, retr: -10, speed: 25, range: 40, favor: 25 },
+        phases: [
+          { cassia_lumber: 9, birch_lumber: 18, holy_cedar_lumber: 18, wing_glue: 12 },
+          { garlond_steel: 9, galvanized_garlond_steel: 9, adamantite_rivets: 18, titanium_ingot: 18 },
+          { darksteel_plate: 12, cobalt_plate: 18, cobalt_rivets: 18, varnish: 18 }
+        ] },
+      { id: 'coel_stern', slot: '船尾', tc: '腔棘魚級船尾', stats: { surv: 10, retr: 25, speed: 10, range: 50, favor: 25 },
+        phases: [
+          { garlond_steel: 9, galvanized_garlond_steel: 9, adamantite_rivets: 18, titanium_ingot: 18 },
+          { celestine: 9, larimar: 18, hardsilver_ingot: 18, wing_glue: 12 },
+          { darksteel_ingot: 12, darksteel_rivets: 12, cobalt_ingot: 18, cobalt_rivets: 18 }
+        ] },
+      { id: 'coel_bow', slot: '船首', tc: '腔棘魚級船首', stats: { surv: 65, retr: 10, speed: -10, range: 30, favor: 0 },
+        phases: [
+          { garlond_steel: 9, galvanized_garlond_steel: 9, adamantite_rivets: 18, titanium_ingot: 18 },
+          { darksteel_plate: 12, darksteel_rivets: 12, cobalt_plate: 18, cobalt_rivets: 18 },
+          { celestine: 9, larimar: 18, clear_glass_lens: 18, varnish: 18 }
+        ] },
+      { id: 'coel_bridge', slot: '艦橋', tc: '腔棘魚級艦橋', stats: { surv: 55, retr: 20, speed: 35, range: -15, favor: 50 },
+        phases: [
+          { garlond_steel: 9, galvanized_garlond_steel: 9, adamantite_rivets: 18, titanium_ingot: 18 },
+          { cassia_lumber: 9, birch_lumber: 18, holy_cedar_lumber: 18, wing_glue: 12 },
+          { celestine: 9, platinum_nugget: 12, clear_glass_lens: 18, varnish: 18 }
+        ] }
+    ]
+  },
+  {
+    id: 'syldra', code: '5', name: '希爾德拉級', rank: 45, comp: 16, blueprint: '潛水艇設計圖5',
+    parts: [
+      { id: 'syldra_hull', slot: '船體', tc: '希爾德拉級船體', stats: { surv: 10, retr: 65, speed: 20, range: 30, favor: 15 },
+        phases: [
+          { cassia_block: 9, birch_lumber: 18, dark_chestnut_lumber: 18, wing_glue: 12 },
+          { galvanized_garlond_steel: 9, kamacite: 9, adamantite_rivets: 18, titanium_ingot: 18 },
+          { darksteel_plate: 12, darksteel_rivets: 12, cobalt_plate: 18, varnish: 18 }
+        ] },
+      { id: 'syldra_stern', slot: '船尾', tc: '希爾德拉級船尾', stats: { surv: 10, retr: 10, speed: 65, range: 30, favor: 20 },
+        phases: [
+          { galvanized_garlond_steel: 9, kamacite: 9, adamantite_rivets: 18, titanium_ingot: 18 },
+          { celestine: 9, topaz: 12, gold_ingot: 12, wing_glue: 12 },
+          { darksteel_ingot: 12, darksteel_rivets: 12, cobalt_ingot: 18, cobalt_rivets: 18 }
+        ] },
+      { id: 'syldra_bow', slot: '船首', tc: '希爾德拉級船首', stats: { surv: 45, retr: 60, speed: 30, range: -15, favor: 5 },
+        phases: [
+          { galvanized_garlond_steel: 9, kamacite: 9, adamantite_rivets: 18, titanium_ingot: 18 },
+          { darksteel_plate: 12, darksteel_rivets: 12, cobalt_plate: 18, cobalt_rivets: 18 },
+          { celestine: 9, topaz: 12, clear_glass_lens: 18, varnish: 18 }
+        ] },
+      { id: 'syldra_bridge', slot: '艦橋', tc: '希爾德拉級艦橋', stats: { surv: 55, retr: 55, speed: 30, range: -15, favor: 60 },
+        phases: [
+          { galvanized_garlond_steel: 9, kamacite: 9, adamantite_rivets: 18, titanium_ingot: 18 },
+          { cassia_block: 9, birch_lumber: 18, dark_chestnut_lumber: 18, wing_glue: 12 },
+          { celestine: 9, gold_ingot: 12, clear_glass_lens: 18, varnish: 18 }
+        ] }
+    ]
+  },
+  {
+    id: 'shark_mod', code: '1改', name: '鯊魚改級', rank: 50, comp: 20, blueprint: '潛水艇設計圖6', isMod: true,
+    parts: [
+      { id: 'shark_mod_hull', slot: '船體', tc: '鯊魚改級船體', stats: { surv: -5, retr: 40, speed: 25, range: 45, favor: 25 },
+        phases: [
+          { frame_shark_hull: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, beech_lumber: 12, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, aurum_regis_ingot: 9 },
+          { wolfram_square: 6, triphane: 18, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] },
+      { id: 'shark_mod_stern', slot: '船尾', tc: '鯊魚改級船尾', stats: { surv: -25, retr: 25, speed: 70, range: 35, favor: 25 },
+        phases: [
+          { frame_shark_stern: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, beech_lumber: 12, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, aurum_regis_ingot: 9 },
+          { wolfram_square: 6, triphane: 18, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] },
+      { id: 'shark_mod_bow', slot: '船首', tc: '鯊魚改級船首', stats: { surv: 55, retr: 45, speed: 15, range: -15, favor: 25 },
+        phases: [
+          { frame_shark_bow: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, beech_lumber: 12, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, aurum_regis_ingot: 9 },
+          { wolfram_square: 6, triphane: 18, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] },
+      { id: 'shark_mod_bridge', slot: '艦橋', tc: '鯊魚改級艦橋', stats: { surv: 25, retr: 25, speed: 25, range: 25, favor: 30 },
+        phases: [
+          { frame_shark_bridge: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, beech_lumber: 12, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, aurum_regis_ingot: 9 },
+          { wolfram_square: 6, triphane: 18, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] }
+    ]
+  },
+  {
+    id: 'unkiu_mod', code: '2改', name: '甲鱟改級', rank: 50, comp: 20, blueprint: '潛水艇設計圖6', isMod: true,
+    parts: [
+      { id: 'unkiu_mod_hull', slot: '船體', tc: '甲鱟改級船體', stats: { surv: 20, retr: 15, speed: 5, range: 65, favor: 25 },
+        phases: [
+          { frame_unkiu_hull: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, hallowed_chestnut_lumber: 12, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, aurum_regis_ingot: 9 },
+          { wolfram_square: 6, triphane: 18, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] },
+      { id: 'unkiu_mod_stern', slot: '船尾', tc: '甲鱟改級船尾', stats: { surv: 20, retr: 5, speed: 35, range: 45, favor: 35 },
+        phases: [
+          { frame_unkiu_stern: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, hallowed_chestnut_lumber: 12, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, aurum_regis_ingot: 9 },
+          { wolfram_square: 6, triphane: 18, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] },
+      { id: 'unkiu_mod_bow', slot: '船首', tc: '甲鱟改級船首', stats: { surv: 65, retr: 25, speed: 25, range: -10, favor: 20 },
+        phases: [
+          { frame_unkiu_bow: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, hallowed_chestnut_lumber: 12, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, aurum_regis_ingot: 9 },
+          { wolfram_square: 6, triphane: 18, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] },
+      { id: 'unkiu_mod_bridge', slot: '艦橋', tc: '甲鱟改級艦橋', stats: { surv: 50, retr: 10, speed: 40, range: 25, favor: 45 },
+        phases: [
+          { frame_unkiu_bridge: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, hallowed_chestnut_lumber: 12, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, aurum_regis_ingot: 9 },
+          { wolfram_square: 6, triphane: 18, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] }
+    ]
+  },
+  {
+    id: 'whale_mod', code: '3改', name: '鬚鯨改級', rank: 50, comp: 20, blueprint: '潛水艇設計圖6', isMod: true,
+    parts: [
+      { id: 'whale_mod_hull', slot: '船體', tc: '鬚鯨改級船體', stats: { surv: -10, retr: 55, speed: 40, range: 20, favor: 30 },
+        phases: [
+          { frame_whale_hull: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, molybdenum_ingot: 9, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, platinum_ingot: 9 },
+          { tempered_glass: 6, rhodonite: 9, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] },
+      { id: 'whale_mod_stern', slot: '船尾', tc: '鬚鯨改級船尾', stats: { surv: 20, retr: 25, speed: 5, range: 60, favor: 25 },
+        phases: [
+          { frame_whale_stern: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, molybdenum_ingot: 9, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, platinum_ingot: 9 },
+          { tempered_glass: 6, rhodonite: 9, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] },
+      { id: 'whale_mod_bow', slot: '船首', tc: '鬚鯨改級船首', stats: { surv: 30, retr: 65, speed: -10, range: 25, favor: 25 },
+        phases: [
+          { frame_whale_bow: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, molybdenum_ingot: 9, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, platinum_ingot: 9 },
+          { tempered_glass: 6, rhodonite: 9, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] },
+      { id: 'whale_mod_bridge', slot: '艦橋', tc: '鬚鯨改級艦橋', stats: { surv: 5, retr: 50, speed: 50, range: -15, favor: 55 },
+        phases: [
+          { frame_whale_bridge: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, molybdenum_ingot: 9, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, platinum_ingot: 9 },
+          { tempered_glass: 6, rhodonite: 9, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] }
+    ]
+  },
+  {
+    id: 'coelacanth_mod', code: '4改', name: '腔棘魚改級', rank: 50, comp: 20, blueprint: '潛水艇設計圖6', isMod: true,
+    parts: [
+      { id: 'coel_mod_hull', slot: '船體', tc: '腔棘魚改級船體', stats: { surv: 45, retr: -5, speed: 30, range: 45, favor: 35 },
+        phases: [
+          { frame_coel_hull: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, molybdenum_ingot: 9, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, platinum_ingot: 9 },
+          { tempered_glass: 6, rhodonite: 9, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] },
+      { id: 'coel_mod_stern', slot: '船尾', tc: '腔棘魚改級船尾', stats: { surv: 15, retr: 30, speed: 15, range: 55, favor: 35 },
+        phases: [
+          { frame_coel_stern: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, molybdenum_ingot: 9, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, platinum_ingot: 9 },
+          { tempered_glass: 6, rhodonite: 9, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] },
+      { id: 'coel_mod_bow', slot: '船首', tc: '腔棘魚改級船首', stats: { surv: 70, retr: 15, speed: -5, range: 35, favor: 10 },
+        phases: [
+          { frame_coel_bow: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, molybdenum_ingot: 9, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, platinum_ingot: 9 },
+          { tempered_glass: 6, rhodonite: 9, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] },
+      { id: 'coel_mod_bridge', slot: '艦橋', tc: '腔棘魚改級艦橋', stats: { surv: 60, retr: 20, speed: 35, range: -10, favor: 55 },
+        phases: [
+          { frame_coel_bridge: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, molybdenum_ingot: 9, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, platinum_ingot: 9 },
+          { tempered_glass: 6, rhodonite: 9, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] }
+    ]
+  },
+  {
+    id: 'syldra_mod', code: '5改', name: '希爾德拉改級', rank: 50, comp: 20, blueprint: '潛水艇設計圖6', isMod: true,
+    parts: [
+      { id: 'syldra_mod_hull', slot: '船體', tc: '希爾德拉改級船體', stats: { surv: 15, retr: 70, speed: 25, range: 35, favor: 25 },
+        phases: [
+          { frame_syldra_hull: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, molybdenum_ingot: 9, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, platinum_ingot: 9 },
+          { tempered_glass: 6, rhodonite: 9, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] },
+      { id: 'syldra_mod_stern', slot: '船尾', tc: '希爾德拉改級船尾', stats: { surv: 15, retr: 15, speed: 70, range: 35, favor: 30 },
+        phases: [
+          { frame_syldra_stern: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, molybdenum_ingot: 9, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, platinum_ingot: 9 },
+          { tempered_glass: 6, rhodonite: 9, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] },
+      { id: 'syldra_mod_bow', slot: '船首', tc: '希爾德拉改級船首', stats: { surv: 50, retr: 65, speed: 35, range: -10, favor: 15 },
+        phases: [
+          { frame_syldra_bow: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, molybdenum_ingot: 9, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, platinum_ingot: 9 },
+          { tempered_glass: 6, rhodonite: 9, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] },
+      { id: 'syldra_mod_bridge', slot: '艦橋', tc: '希爾德拉改級艦橋', stats: { surv: 60, retr: 60, speed: 35, range: -10, favor: 65 },
+        phases: [
+          { frame_syldra_bridge: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, molybdenum_ingot: 9, gagana_leather: 9 },
+          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, platinum_ingot: 9 },
+          { tempered_glass: 6, rhodonite: 9, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+        ] }
+    ]
+  }
+];
+
+const SUB_EN_FRAMES = {
+  shark_hull: 'Shark-class Pressure Hull Frame', shark_stern: 'Shark-class Stern Frame', shark_bow: 'Shark-class Bow Frame', shark_bridge: 'Shark-class Bridge Frame',
+  unkiu_hull: 'Unkiu-class Pressure Hull Frame', unkiu_stern: 'Unkiu-class Stern Frame', unkiu_bow: 'Unkiu-class Bow Frame', unkiu_bridge: 'Unkiu-class Bridge Frame',
+  whale_hull: 'Whale-class Pressure Hull Frame', whale_stern: 'Whale-class Stern Frame', whale_bow: 'Whale-class Bow Frame', whale_bridge: 'Whale-class Bridge Frame',
+  coel_hull: 'Coelacanth-class Pressure Hull Frame', coel_stern: 'Coelacanth-class Stern Frame', coel_bow: 'Coelacanth-class Bow Frame', coel_bridge: 'Coelacanth-class Bridge Frame',
+  syldra_hull: 'Syldra-class Pressure Hull Frame', syldra_stern: 'Syldra-class Stern Frame', syldra_bow: 'Syldra-class Bow Frame', syldra_bridge: 'Syldra-class Bridge Frame'
+};
+
+SUB_TIERS.filter(t => !t.isMod).forEach(tier => {
+  tier.parts.forEach(p => {
+    const fKey = 'frame_' + p.id;
+    const baseMats = {};
+    p.phases.forEach(ph => Object.entries(ph).forEach(([k, q]) => { baseMats[k] = (baseMats[k] || 0) + q; }));
+    ITEMS[fKey] = {
+      tc: `${p.tc}骨架`,
+      en: SUB_EN_FRAMES[p.id] || `${p.tc} Frame`,
+      src: 'craft',
+      isFrame: true,
+      note: `以「${p.tc} ×1」向房區素材商人1:1兌換（或勾選上方略過基礎部件）`
+    };
+    RECIPES[fKey] = { yield: 1, mats: baseMats };
+  });
+});
+
+let state = {
+  vessel: 'airship',
+  airship: {},
+  sub: {},
+  mode: 'semi',
+  filter: 'all',
+  owned: {},
+  checked: {},
+  tcSyncedMap: {}
+};
+
+function loadState() {
+  try {
+    const v2 = JSON.parse(localStorage.getItem('ff14_workshop_calc_v2') || 'null');
+    if (v2) {
+      state = { ...state, ...v2 };
+      return;
+    }
+    const v1 = JSON.parse(localStorage.getItem('ff14_airship_calc_v1') || 'null');
+    if (v1) {
+      if (v1.counts) state.airship = v1.counts;
+      if (v1.mode) state.mode = v1.mode;
+      if (v1.owned) state.owned = v1.owned;
+      if (v1.checked) state.checked = v1.checked;
+      if (v1.tcSyncedMap) state.tcSyncedMap = v1.tcSyncedMap;
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  localStorage.setItem('ff14_workshop_calc_v2', JSON.stringify(state));
+}
+
+function getItemName(key) {
+  return state.tcSyncedMap[key] || (ITEMS[key] ? ITEMS[key].tc : key);
+}
+
+function getActiveTiers() {
+  return state.vessel === 'airship' ? AIRSHIP_TIERS : SUB_TIERS;
+}
+
+function getActiveCounts() {
+  return state.vessel === 'airship' ? state.airship : state.sub;
+}
+
+function setVessel(v) {
+  state.vessel = v;
+  state.filter = 'all';
+  document.getElementById('tabAirshipBtn').classList.toggle('active', v === 'airship');
+  document.getElementById('tabSubBtn').classList.toggle('active', v === 'sub');
+  saveState();
+  renderLeftPanel();
+  renderMaterials();
+}
+
+function renderLeftPanel() {
+  const isAir = state.vessel === 'airship';
+  document.getElementById('vesselLabel').textContent = isAir ? '飛空艇' : '潛水艇';
+
+  const head = document.getElementById('matrixHead');
+  head.innerHTML = isAir
+    ? `<tr><th>等級</th><th>船體</th><th>舾裝</th><th>船首</th><th>船尾</th><th>整套</th></tr>`
+    : `<tr><th>代號 / 等級</th><th>(1)船體</th><th>(2)船尾</th><th>(3)船首</th><th>(4)艦橋</th><th>整套</th></tr>`;
+
+  const tiers = getActiveTiers();
+  const counts = getActiveCounts();
+  const tbody = document.getElementById('matrixBody');
+
+  tbody.innerHTML = tiers.map((tier, idx) => {
+    const prev = tiers[idx - 1];
+    const rowCls = (tier.isMod && prev && !prev.isMod) ? 'mod-divider' : '';
+    const cells = tier.parts.map(p => {
+      const qty = counts[p.id] || 0;
+      return `
+        <td>
+          <div class="stepper ${qty > 0 ? 'has-val' : ''}" id="step_${p.id}">
+            <button type="button" onclick="chgPart('${p.id}', -1)" title="減少">−</button>
+            <input type="number" min="0" id="inp_${p.id}" value="${qty}"
+              title="${p.tc}（${formatPartShortStat(p.stats)}）"
+              oninput="onPartInput('${p.id}', this.value)" />
+            <button type="button" onclick="chgPart('${p.id}', 1)" title="增加">+</button>
+          </div>
+        </td>
+      `;
+    }).join('');
+
+    return `
+      <tr class="${rowCls}">
+        <td class="tier-cell" title="裝載需求 Lv.${tier.rank}｜單件負重 ${tier.comp}｜${tier.blueprint}">
+          <span class="lv-tag">${tier.code}</span><span class="tier-title">${tier.name}</span>
+        </td>
+        ${cells}
+        <td>
+          <button type="button" class="set-btn" onclick="addFullSet('${tier.id}')" title="為此等級 4 個部件各 +1">+ 全套</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  const presetsBar = document.getElementById('presetsBar');
+  if (isAir) {
+    presetsBar.innerHTML = `
+      <span style="font-size:0.78rem; color:var(--muted);">常用配置：</span>
+      <button onclick="applyPreset('air_meta50')">Lv50 常用 (1野體+1無裝+2塔首尾)</button>
+      <button onclick="applyPreset('air_4sample')">4艘艦隊範例</button>
+    `;
+  } else {
+    presetsBar.innerHTML = `
+      <span style="font-size:0.78rem; color:var(--muted);">常用配置：</span>
+      <button onclick="applyPreset('sub_1111_1')" title="4件鯊魚級（開圖練級）">1111 ×1</button>
+      <button onclick="applyPreset('sub_1111_4')" title="4艘 1111（艦隊練級）">1111 ×4</button>
+      <button onclick="applyPreset('sub_3124_1')" title="鬚鯨船體+鯊魚船尾+甲鱟船首+腔棘魚艦橋（經典OJ撈金）">3124 ×1</button>
+      <button onclick="applyPreset('sub_3124_4')" title="4艘 3124（經典艦隊撈金）">3124 ×4</button>
+      <button onclick="applyPreset('sub_3124m_1')" title="鬚鯨改船體+鯊魚改船尾+甲鱟改船首+腔棘魚改艦橋（77級撈金）">3124改 ×1</button>
+      <button onclick="applyPreset('sub_3124m_4')" title="4艘 3124改（艦隊撈金）">3124改 ×4</button>
+    `;
+  }
+
+  updateStatsAndDetails();
+}
+
+function formatPartShortStat(s) {
+  const arr = [];
+  if (s.surv) arr.push(`探${s.surv > 0 ? '+' : ''}${s.surv}`);
+  if (s.retr) arr.push(`收${s.retr > 0 ? '+' : ''}${s.retr}`);
+  if (s.speed) arr.push(`速${s.speed > 0 ? '+' : ''}${s.speed}`);
+  if (s.range) arr.push(`距${s.range > 0 ? '+' : ''}${s.range}`);
+  if (s.favor) arr.push(`恩${s.favor > 0 ? '+' : ''}${s.favor}`);
+  return arr.join(' ');
+}
+
+function chgPart(id, delta) {
+  const counts = getActiveCounts();
+  const next = Math.max(0, (counts[id] || 0) + delta);
+  if (next === 0) delete counts[id]; else counts[id] = next;
+  saveState();
+  const inp = document.getElementById('inp_' + id);
+  const step = document.getElementById('step_' + id);
+  if (inp) inp.value = next;
+  if (step) step.classList.toggle('has-val', next > 0);
+  updateStatsAndDetails();
+  renderMaterials();
+}
+
+function onPartInput(id, val) {
+  const counts = getActiveCounts();
+  const n = Math.max(0, parseInt(val, 10) || 0);
+  if (n === 0) delete counts[id]; else counts[id] = n;
+  saveState();
+  const step = document.getElementById('step_' + id);
+  if (step) step.classList.toggle('has-val', n > 0);
+  updateStatsAndDetails();
+  renderMaterials();
+}
+
+function addFullSet(tierId) {
+  const tiers = getActiveTiers();
+  const counts = getActiveCounts();
+  const tier = tiers.find(t => t.id === tierId);
+  if (!tier) return;
+  tier.parts.forEach(p => { counts[p.id] = (counts[p.id] || 0) + 1; });
+  saveState();
+  renderLeftPanel();
+  renderMaterials();
+}
+
+function clearCurrentVessel() {
+  if (state.vessel === 'airship') state.airship = {};
+  else state.sub = {};
+  saveState();
+  renderLeftPanel();
+  renderMaterials();
+}
+
+function applyPreset(type) {
+  if (type === 'air_meta50') {
+    state.airship = { bronco_hull: 1, inv_rigging: 1, tat_forecastle: 1, tat_aftcastle: 1 };
+  } else if (type === 'air_4sample') {
+    state.airship = { ent_rigging: 4, inv2_hull: 4, vil_forecastle: 4 };
+  } else if (type === 'sub_1111_1') {
+    state.sub = { shark_hull: 1, shark_stern: 1, shark_bow: 1, shark_bridge: 1 };
+  } else if (type === 'sub_1111_4') {
+    state.sub = { shark_hull: 4, shark_stern: 4, shark_bow: 4, shark_bridge: 4 };
+  } else if (type === 'sub_3124_1') {
+    state.sub = { whale_hull: 1, shark_stern: 1, unkiu_bow: 1, coel_bridge: 1 };
+  } else if (type === 'sub_3124_4') {
+    state.sub = { whale_hull: 4, shark_stern: 4, unkiu_bow: 4, coel_bridge: 4 };
+  } else if (type === 'sub_3124m_1') {
+    state.sub = { whale_mod_hull: 1, shark_mod_stern: 1, unkiu_mod_bow: 1, coel_mod_bridge: 1 };
+  } else if (type === 'sub_3124m_4') {
+    state.sub = { whale_mod_hull: 4, shark_mod_stern: 4, unkiu_mod_bow: 4, coel_mod_bridge: 4 };
+  }
+  saveState();
+  renderLeftPanel();
+  renderMaterials();
+}
+
+function updateStatsAndDetails() {
+  const tiers = getActiveTiers();
+  const counts = getActiveCounts();
+  const isAir = state.vessel === 'airship';
+  let count = 0, comp = 0, surv = 0, retr = 0, speed = 0, range = 0, favor = 0, maxRank = 0;
+  const selectedRows = [];
+
+  tiers.forEach(tier => {
+    tier.parts.forEach(p => {
+      const q = counts[p.id] || 0;
+      if (q > 0) {
+        count += q;
+        comp += tier.comp * q;
+        surv += p.stats.surv * q;
+        retr += p.stats.retr * q;
+        speed += p.stats.speed * q;
+        range += p.stats.range * q;
+        favor += p.stats.favor * q;
+        if (tier.rank > maxRank) maxRank = tier.rank;
+        selectedRows.push({
+          code: tier.code, tc: p.tc, qty: q, comp: tier.comp * q,
+          statText: formatPartShortStat(p.stats)
+        });
+      }
+    });
+  });
+
+  document.getElementById('totalPartCount').textContent = count;
+  const compEl = document.getElementById('statComp');
+  compEl.textContent = comp;
+  const singleCap = isAir ? 61 : 80;
+  document.getElementById('compLimitHint').textContent = isAir ? '(單艘Lv50上限 61)' : '(單艘Lv50上限 80)';
+  compEl.className = (count === 4 && comp > singleCap) ? 'val warn' : 'val';
+
+  document.getElementById('statSurv').textContent = surv;
+  document.getElementById('statRetr').textContent = retr;
+  document.getElementById('statSpeed').textContent = speed;
+  document.getElementById('statRange').textContent = range;
+  document.getElementById('statFavor').textContent = favor;
+  document.getElementById('statRank').textContent = maxRank ? `Lv.${maxRank}` : '-';
+
+  const detailBox = document.getElementById('detailItemsContainer');
+  if (selectedRows.length === 0) {
+    detailBox.innerHTML = `<span style="color:var(--muted);">尚未選擇部件，請在上方表格輸入數量、點擊「+ 全套」或選擇常用配置。</span>`;
+  } else {
+    detailBox.innerHTML = selectedRows.map(r => `
+      <div class="detail-row">
+        <span><strong>[${r.code}]</strong> ${r.tc} × ${r.qty}</span>
+        <span style="color:var(--muted);">負重 ${r.comp}｜${r.statText}</span>
+      </div>
+    `).join('');
+  }
+}
+
+function computeMaterials() {
+  const skipNpcCraft = document.getElementById('optSkipNpcCraft').checked;
+  const haveBaseFrame = document.getElementById('optHaveBaseFrame').checked;
+  const combineBoth = document.getElementById('optCombineBoth').checked;
+
+  const targetSets = [];
+  if (combineBoth) {
+    targetSets.push({ tiers: AIRSHIP_TIERS, counts: state.airship });
+    targetSets.push({ tiers: SUB_TIERS, counts: state.sub });
+  } else {
+    targetSets.push({ tiers: getActiveTiers(), counts: getActiveCounts() });
+  }
+
+  const semiTotals = {};
+  const usedBy = {};
+
+  targetSets.forEach(({ tiers, counts }) => {
+    tiers.forEach(tier => {
+      tier.parts.forEach(p => {
+        const partQty = counts[p.id] || 0;
+        if (!partQty) return;
+        const partSum = {};
+        p.phases.forEach(phase => {
+          Object.entries(phase).forEach(([mat, q]) => {
+            partSum[mat] = (partSum[mat] || 0) + q * partQty;
+          });
+        });
+        Object.entries(partSum).forEach(([mat, q]) => {
+          semiTotals[mat] = (semiTotals[mat] || 0) + q;
+          if (!usedBy[mat]) usedBy[mat] = [];
+          usedBy[mat].push(`${p.tc}×${partQty} (${q})`);
+        });
+      });
+    });
+  });
+
+  if (state.mode === 'semi') {
+    return { totals: semiTotals, usedBy };
+  }
+
+  const rawTotals = {};
+  function expand(itemKey, neededQty) {
+    const recipe = RECIPES[itemKey];
+    const itemInfo = ITEMS[itemKey];
+    if (!recipe || (haveBaseFrame && itemInfo && itemInfo.isFrame) || (skipNpcCraft && itemInfo && itemInfo.npcGil)) {
+      rawTotals[itemKey] = (rawTotals[itemKey] || 0) + neededQty;
+      return;
+    }
+    const batches = Math.ceil(neededQty / recipe.yield);
+    Object.entries(recipe.mats).forEach(([subKey, subQty]) => {
+      expand(subKey, subQty * batches);
+    });
+  }
+
+  Object.entries(semiTotals).forEach(([mat, q]) => {
+    const ownedSemi = Math.max(0, state.owned[mat] || 0);
+    const remain = Math.max(0, q - ownedSemi);
+    if (remain > 0) expand(mat, remain);
+  });
+
+  return { totals: rawTotals, usedBy };
+}
+
+function setMode(m) {
+  state.mode = m;
+  state.filter = 'all';
+  document.getElementById('modeSemiBtn').classList.toggle('active', m === 'semi');
+  document.getElementById('modeRawBtn').classList.toggle('active', m === 'raw');
+  saveState();
+  renderMaterials();
+}
+
+function setFilter(f) {
+  state.filter = f;
+  renderMaterials();
+}
+
+function renderMaterials() {
+  const { totals, usedBy } = computeMaterials();
+  const keys = Object.keys(totals);
+  const container = document.getElementById('materialsContainer');
+  const filterBar = document.getElementById('filterPills');
+  const summaryBar = document.getElementById('summaryBar');
+
+  if (keys.length === 0) {
+    filterBar.innerHTML = '';
+    summaryBar.innerHTML = '';
+    container.innerHTML = `<div class="empty-state">尚未選擇任何部件（或已全部庫存滿足）<br><small>請從左側表格輸入數量，或點擊常用配置（如 1111、3124）</small></div>`;
+    return;
+  }
+
+  const srcCounts = { all: keys.length };
+  let totalGC = 0, totalScrip = 0, totalNpcGil = 0;
+
+  keys.forEach(k => {
+    const info = ITEMS[k];
+    if (!info) return;
+    srcCounts[info.src] = (srcCounts[info.src] || 0) + 1;
+    const owned = Math.max(0, state.owned[k] || 0);
+    const net = Math.max(0, totals[k] - (state.mode === 'raw' && !RECIPES[k] ? owned : (state.mode === 'semi' ? owned : 0)));
+    if (info.gcCost) totalGC += net * info.gcCost;
+    if (info.scripCost) totalScrip += net * info.scripCost;
+    if (info.npcGil && (state.mode === 'semi' || document.getElementById('optSkipNpcCraft').checked)) {
+      totalNpcGil += net * info.npcGil;
+    }
+  });
+
+  const pillOrder = ['all', 'craft', 'voyage', 'gc', 'scrip', 'timed', 'gather', 'hunt', 'npc', 'crystal'];
+  filterBar.innerHTML = pillOrder
+    .filter(s => s === 'all' || srcCounts[s])
+    .map(s => {
+      const lbl = s === 'all' ? '全部' : `${SOURCE_META[s].icon} ${SOURCE_META[s].label}`;
+      return `<span class="pill ${state.filter === s ? 'active' : ''}" onclick="setFilter('${s}')">${lbl} (${srcCounts[s]})</span>`;
+    }).join('');
+
+  const chips = [`<div class="summary-chip">📦 材料種類：<strong>${keys.length}</strong></div>`];
+  if (totalGC > 0) chips.push(`<div class="summary-chip">🎖️ 預估軍票：<strong>${totalGC.toLocaleString()}</strong></div>`);
+  if (totalScrip > 0) chips.push(`<div class="summary-chip">🎟️ 預估工票(紫票)：<strong>${totalScrip.toLocaleString()}</strong></div>`);
+  if (totalNpcGil > 0) chips.push(`<div class="summary-chip">🪙 NPC直購預估：<strong>${totalNpcGil.toLocaleString()} Gil</strong></div>`);
+  summaryBar.innerHTML = chips.join('');
+
+  const showEn = document.getElementById('optShowEn').checked;
+  const hideDone = document.getElementById('optHideDone').checked;
+  const sortOrder = { voyage: 1, gc: 2, scrip: 3, timed: 4, gather: 5, hunt: 6, craft: 7, npc: 8, crystal: 9 };
+
+  const filtered = keys.filter(k => {
+    const info = ITEMS[k] || {};
+    if (state.filter !== 'all' && info.src !== state.filter) return false;
+    if (hideDone) {
+      const owned = state.owned[k] || 0;
+      if (state.checked[k] || (state.mode === 'semi' && owned >= totals[k]) || (state.mode === 'raw' && !RECIPES[k] && owned >= totals[k])) {
+        return false;
+      }
+    }
+    return true;
+  }).sort((a, b) => {
+    const fa = (ITEMS[a] && ITEMS[a].isFrame) ? 0 : 1;
+    const fb = (ITEMS[b] && ITEMS[b].isFrame) ? 0 : 1;
+    if (fa !== fb) return fa - fb;
+    const sa = sortOrder[(ITEMS[a] || {}).src] || 99;
+    const sb = sortOrder[(ITEMS[b] || {}).src] || 99;
+    if (sa !== sb) return sa - sb;
+    return getItemName(a).localeCompare(getItemName(b), 'zh-Hant');
+  });
+
+  const normalKeys = filtered.filter(k => (ITEMS[k] || {}).src !== 'crystal');
+  const crystalKeys = filtered.filter(k => (ITEMS[k] || {}).src === 'crystal');
+
+  let html = '';
+  if (normalKeys.length) {
+    html += `<div class="section-title"><span>📋 主要素材清單 (${normalKeys.length})</span></div>`;
+    html += renderTable(normalKeys, totals, usedBy, showEn);
+  }
+  if (crystalKeys.length) {
+    html += `<div class="section-title"><span>💎 碎晶 / 水晶 / 晶簇 (${crystalKeys.length})</span></div>`;
+    html += renderTable(crystalKeys, totals, usedBy, showEn);
+  }
+  if (!normalKeys.length && !crystalKeys.length) {
+    html = `<div class="empty-state">目前篩選條件下沒有項目。</div>`;
+  }
+  container.innerHTML = html;
+}
+
+function renderTable(keys, totals, usedBy, showEn) {
+  return `
+    <table class="mat-table">
+      <thead>
+        <tr>
+          <th style="width:34px;">完成</th>
+          <th>材料名稱</th>
+          <th>主要取得方式</th>
+          <th style="text-align:right;">需求量</th>
+          <th style="text-align:right;">已有</th>
+          <th style="text-align:right;">還缺</th>
+          <th style="text-align:right;">查價/百科</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${keys.map(k => {
+          const info = ITEMS[k] || { tc: k, en: k, src: 'craft', note: '' };
+          const meta = SOURCE_META[info.src] || SOURCE_META.craft;
+          const req = totals[k];
+          const owned = Math.max(0, state.owned[k] || 0);
+          const lack = Math.max(0, req - owned);
+          const isDone = !!state.checked[k] || lack === 0;
+          const tcName = getItemName(k);
+          const usageHint = usedBy[k] ? `用途：${usedBy[k].join('、')}` : '';
+          const subText = [
+            showEn ? info.en : '',
+            info.note || '',
+            state.mode === 'semi' ? usageHint : ''
+          ].filter(Boolean).join(' · ');
+
+          return `
+            <tr class="${isDone ? 'done' : ''}">
+              <td><input type="checkbox" ${state.checked[k] ? 'checked' : ''} onchange="toggleCheck('${k}', this.checked)" /></td>
+              <td>
+                <span class="mat-title">${tcName}</span>
+                <span class="mat-sub">${subText}</span>
+              </td>
+              <td>
+                <span class="src-icon ${meta.cls}" title="${info.note || meta.label}">
+                  ${meta.icon} ${meta.label}
+                </span>
+              </td>
+              <td class="num">${req.toLocaleString()}</td>
+              <td class="num">
+                <input class="owned-input" type="number" min="0" value="${owned}" onchange="setOwned('${k}', this.value)" />
+              </td>
+              <td class="num" style="color:${lack === 0 ? 'var(--green)' : 'var(--gold)'};">
+                ${lack.toLocaleString()}
+              </td>
+              <td class="ext-links" style="text-align:right;">
+                <a href="https://cycleapple.github.io/ffxiv-item-search-tc/?q=${encodeURIComponent(tcName)}" target="_blank" rel="noopener">繁中搜尋</a>
+                <a href="https://ff14.huijiwiki.com/wiki/Special:Search?search=${encodeURIComponent(info.en)}" target="_blank" rel="noopener">灰機</a>
+              </td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function toggleCheck(k, val) {
+  if (val) state.checked[k] = true; else delete state.checked[k];
+  saveState();
+  renderMaterials();
+}
+
+function setOwned(k, val) {
+  const n = Math.max(0, parseInt(val, 10) || 0);
+  if (n === 0) delete state.owned[k]; else state.owned[k] = n;
+  saveState();
+  renderMaterials();
+}
+
+document.getElementById('copyListBtn').addEventListener('click', () => {
+  const { totals } = computeMaterials();
+  const keys = Object.keys(totals);
+  if (!keys.length) return alert('尚未選擇任何部件！');
+  const scopeName = document.getElementById('optCombineBoth').checked
+    ? '飛空艇+潛水艇' : (state.vessel === 'airship' ? '飛空艇' : '潛水艇');
+  const modeName = state.mode === 'semi' ? '半成品' : '全部原始材料';
+  const lines = [`【FF14 ${scopeName}材料清單（${modeName}）】`];
+  keys.forEach(k => {
+    const info = ITEMS[k] || {};
+    const meta = SOURCE_META[info.src] || SOURCE_META.craft;
+    const lack = Math.max(0, totals[k] - (state.owned[k] || 0));
+    if (lack > 0) lines.push(`- ${getItemName(k)} ×${lack} [${meta.icon}${meta.label}]`);
+  });
+  navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    document.getElementById('syncStatus').textContent = '✅ 已複製缺料清單到剪貼簿';
+    setTimeout(() => document.getElementById('syncStatus').textContent = '', 3000);
+  });
+});
+
+document.getElementById('resetAllBtn').addEventListener('click', () => {
+  if (!confirm('確定要清空飛空艇、潛水艇的所有部件、已有庫存與勾選狀態嗎？')) return;
+  state.airship = {}; state.sub = {}; state.owned = {}; state.checked = {};
+  saveState();
+  renderLeftPanel();
+  renderMaterials();
+});
+
+document.getElementById('syncTcBtn').addEventListener('click', async () => {
+  const statusEl = document.getElementById('syncStatus');
+  statusEl.textContent = '⏳ 正在從 GitHub 讀取英文與繁中 Item.csv...';
+  try {
+    const [enRes, tcRes] = await Promise.all([
+      fetch('https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/main/en/Item.csv'),
+      fetch('https://raw.githubusercontent.com/thewakingsands/ffxiv-datamining-tc/main/Item.csv')
+    ]);
+    if (!enRes.ok || !tcRes.ok) throw new Error('HTTP error');
+    const [enText, tcText] = await Promise.all([enRes.text(), tcRes.text()]);
+    const enMap = parseItemCsvNameToId(enText);
+    const tcMap = parseItemCsvIdToName(tcText);
+
+    let updated = 0;
+    Object.entries(ITEMS).forEach(([key, item]) => {
+      const id = enMap[item.en.toLowerCase()];
+      if (id && tcMap[id]) { state.tcSyncedMap[key] = tcMap[id]; updated++; }
+    });
+    saveState();
+    renderMaterials();
+    statusEl.textContent = `✅ 同步完成！已校對 ${updated} 項繁中譯名`;
+  } catch (err) {
+    statusEl.textContent = '⚠️ 同步失敗，目前使用內建繁中譯名';
+  }
+});
+
+function parseCsvLine(line) {
+  const out = []; let cur = '', inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') {
+      if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+      else inQ = !inQ;
+    } else if (c === ',' && !inQ) { out.push(cur); cur = ''; }
+    else cur += c;
+  }
+  out.push(cur);
+  return out;
+}
+
+function getNameColIndex(lines) {
+  const header = parseCsvLine(lines[1] || '');
+  const idx = header.indexOf('Name');
+  return idx !== -1 ? idx : 10;
+}
+
+function parseItemCsvNameToId(csvText) {
+  const lines = csvText.split(/\r?\n/), nameCol = getNameColIndex(lines), map = {};
+  for (let i = 3; i < lines.length; i++) {
+    if (!lines[i]) continue;
+    const cols = parseCsvLine(lines[i]), id = cols[0], name = (cols[nameCol] || '').trim();
+    if (id && name && !map[name.toLowerCase()]) map[name.toLowerCase()] = id;
+  }
+  return map;
+}
+
+function parseItemCsvIdToName(csvText) {
+  const lines = csvText.split(/\r?\n/), nameCol = getNameColIndex(lines), map = {};
+  for (let i = 3; i < lines.length; i++) {
+    if (!lines[i]) continue;
+    const cols = parseCsvLine(lines[i]), id = cols[0], name = (cols[nameCol] || '').trim();
+    if (id && name) map[id] = name;
+  }
+  return map;
+}
+
+loadState();
+document.getElementById('tabAirshipBtn').classList.toggle('active', state.vessel === 'airship');
+document.getElementById('tabSubBtn').classList.toggle('active', state.vessel === 'sub');
+document.getElementById('modeSemiBtn').classList.toggle('active', state.mode === 'semi');
+document.getElementById('modeRawBtn').classList.toggle('active', state.mode === 'raw');
+renderLeftPanel();
+renderMaterials();
+</script>
+</body>
+</html>
