@@ -214,7 +214,7 @@
     .num { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
     .owned-input { width: 68px; text-align: right; padding: 3px 6px; font-size: 0.82rem; }
     .ext-links { font-size: 0.74rem; white-space: nowrap; }
-    .ext-links a { margin-left: 6px; opacity: 0.85; }
+    .ext-links a { margin-left: 6px; opacity: 0.88; }
     .section-title {
       margin: 16px 0 8px; font-size: 0.9rem; color: var(--gold);
       display: flex; align-items: center; justify-content: space-between;
@@ -230,12 +230,12 @@
       <div style="font-size:1.6rem;">⚙️</div>
       <div>
         <h1>FF14 部隊工房材料計算機</h1>
-        <small>飛空艇・潛水艇雙系統｜繁中服譯名・1111/3124 快速預設・取得途徑圖示</small>
+        <small>飛空艇・潛水艇雙系統｜已校對繁中譯名・直連繁中物品ID資料庫・1111/3124 快速預設</small>
       </div>
     </div>
     <div class="toolbar">
       <span id="syncStatus" class="status-msg"></span>
-      <button id="syncTcBtn" title="從 GitHub thewakingsands/ffxiv-datamining-tc 同步最新繁中官方譯名">
+      <button id="syncTcBtn" title="依據物品 ID 直接從 GitHub thewakingsands/ffxiv-datamining-tc 同步最新繁中官方譯名">
         🔄 同步官方繁中譯名
       </button>
       <button id="copyListBtn">📋 複製文字清單</button>
@@ -345,355 +345,366 @@ const SOURCE_META = {
   crystal: { icon: '💎', label: '碎晶/水晶', cls: 'src-crystal' }
 };
 
+// =========================================================
+// 物品字典（含官方 Item ID / 繁中譯名 / 簡中灰機名 / 英文名）
+// =========================================================
 const ITEMS = {
-  yew_lumber:           { tc: '紫杉木材', en: 'Yew Lumber', src: 'craft', note: '木工 Lv21 | NPC 108G（房區/鳥人族）', npcGil: 108 },
-  mahogany_lumber:      { tc: '紅木木材', en: 'Mahogany Lumber', src: 'craft', note: '木工 Lv39' },
-  walnut_lumber:        { tc: '胡桃木材', en: 'Walnut Lumber', src: 'craft', note: '木工 Lv25 | NPC 219G（鳥人族）', npcGil: 219 },
-  oak_lumber:           { tc: '橡木木材', en: 'Oak Lumber', src: 'craft', note: '木工 Lv32 | NPC 470G（鳥人族）', npcGil: 470 },
-  spruce_lumber:        { tc: '雲杉木材', en: 'Spruce Lumber', src: 'craft', note: '木工 Lv50★' },
-  treated_spruce_lumber:{ tc: '硬化雲杉木材', en: 'Treated Spruce Lumber', src: 'craft', note: '木工 Lv50★★ (秘笈1)' },
-  rosewood_lumber:      { tc: '紫檀木材', en: 'Rosewood Lumber', src: 'craft', note: '木工 Lv45' },
-  cedar_lumber:         { tc: '雪松木材', en: 'Cedar Lumber', src: 'craft', note: '木工 Lv51 | NPC 2448G（田園郡）', npcGil: 2448 },
-  holy_cedar_lumber:    { tc: '聖雪松材', en: 'Holy Cedar Lumber', src: 'craft', note: '木工 Lv52 | NPC 2496G（田園郡）', npcGil: 2496 },
-  ancient_lumber:       { tc: '古神木材', en: 'Ancient Lumber', src: 'craft', note: '木工 Lv50★★★ (秘笈1)' },
-  dark_chestnut_lumber: { tc: '暗栗木木材', en: 'Dark Chestnut Lumber', src: 'craft', note: '木工 Lv54 | NPC 2592G（田園郡）', npcGil: 2592 },
-  hallowed_chestnut_lumber:{ tc: '聖暗栗木材', en: 'Hallowed Chestnut Lumber', src: 'craft', note: '木工 Lv56' },
-  birch_lumber:         { tc: '樺木木材', en: 'Birch Lumber', src: 'craft', note: '木工 Lv58 | NPC 2784G（田園郡）', npcGil: 2784 },
-  cassia_lumber:        { tc: '鐵刀木木材', en: 'Cassia Lumber', src: 'craft', note: '木工 Lv56 (秘笈1)' },
-  cassia_block:         { tc: '鐵刀木方材', en: 'Cassia Block', src: 'craft', note: '木工 Lv60★ (秘笈3)' },
-  beech_lumber:         { tc: '山毛櫸木材', en: 'Beech Lumber', src: 'craft', note: '木工 Lv61 | NPC 3168G（神拳痕）', npcGil: 3168 },
-  cryptomeria_lumber:   { tc: '柳杉木材', en: 'Cryptomeria Lumber', src: 'craft', note: '木工 Lv70★ (秘笈4)' },
+  // --- 木材半成品 ---
+  yew_lumber:               { id: 5368,  tc: '紫杉木材',     chs: '紫杉木材',     en: 'Yew Lumber',              src: 'craft', note: '木工 Lv21 | NPC 108G（房區/鳥人族）', npcGil: 108 },
+  mahogany_lumber:          { id: 5374,  tc: '紅木木材',     chs: '红木木材',     en: 'Mahogany Lumber',         src: 'craft', note: '木工 Lv39' },
+  walnut_lumber:            { id: 5371,  tc: '胡桃木材',     chs: '胡桃木材',     en: 'Walnut Lumber',           src: 'craft', note: '木工 Lv25 | NPC 219G（鳥人族）', npcGil: 219 },
+  oak_lumber:               { id: 5373,  tc: '橡木木材',     chs: '橡木木材',     en: 'Oak Lumber',              src: 'craft', note: '木工 Lv32 | NPC 470G（鳥人族）', npcGil: 470 },
+  spruce_lumber:            { id: 5378,  tc: '雲杉木材',     chs: '云杉木材',     en: 'Spruce Lumber',           src: 'craft', note: '木工 Lv50★' },
+  treated_spruce_lumber:    { id: 5379,  tc: '硬化雲杉木材', chs: '硬化云杉木材', en: 'Treated Spruce Lumber',   src: 'craft', note: '木工 Lv50★★ (秘笈1)' },
+  rosewood_lumber:          { id: 5376,  tc: '紫檀木材',     chs: '紫檀木材',     en: 'Rosewood Lumber',         src: 'craft', note: '木工 Lv45' },
+  cedar_lumber:             { id: 5366,  tc: '雪松木材',     chs: '雪松木材',     en: 'Cedar Lumber',            src: 'craft', note: '木工 Lv51 | NPC 2448G（田園郡）', npcGil: 2448 },
+  holy_cedar_lumber:        { id: 12580, tc: '聖雪松材',     chs: '圣雪松材',     en: 'Holy Cedar Lumber',       src: 'craft', note: '木工 Lv52 | NPC 2496G（田園郡）', npcGil: 2496 },
+  ancient_lumber:           { id: 7606,  tc: '古神木材',     chs: '古神木材',     en: 'Ancient Lumber',          src: 'craft', note: '木工 Lv50★★★ (秘笈1)' },
+  dark_chestnut_lumber:     { id: 12581, tc: '暗栗木木材',   chs: '暗栗木木材',   en: 'Dark Chestnut Lumber',    src: 'craft', note: '木工 Lv54 | NPC 2592G（田園郡）', npcGil: 2592 },
+  hallowed_chestnut_lumber: { id: 12582, tc: '祝聖栗木木材', chs: '祝圣栗木木材', en: 'Hallowed Chestnut Lumber',src: 'craft', note: '木工 Lv56 | NPC 2688G（田園郡）', npcGil: 2688 },
+  birch_lumber:             { id: 12583, tc: '樺木木材',     chs: '桦木木材',     en: 'Birch Lumber',            src: 'craft', note: '木工 Lv58 | NPC 2784G（田園郡）', npcGil: 2784 },
+  cassia_lumber:            { id: 12232, tc: '鐵刀木木材',   chs: '铁刀木木材',   en: 'Cassia Lumber',           src: 'craft', note: '木工 Lv56 (秘笈1)' },
+  cassia_block:             { id: 13758, tc: '鐵刀木角材',   chs: '铁刀木角材',   en: 'Cassia Block',            src: 'craft', note: '木工 Lv60★ (秘笈3)' },
+  beech_lumber:             { id: 19925, tc: '山毛櫸木材',   chs: '山毛榉木材',   en: 'Beech Lumber',            src: 'craft', note: '木工 Lv61 | NPC 2928G（神拳痕）', npcGil: 2928 },
+  cryptomeria_lumber:       { id: 26530, tc: '柳杉木材',     chs: '柳杉木材',     en: 'Cryptomeria Lumber',      src: 'craft', note: '木工 Lv70★ (秘笈4)' },
 
-  bronze_ingot:         { tc: '青銅錠', en: 'Bronze Ingot', src: 'craft', note: '鍛/甲 Lv1 | NPC 9G', npcGil: 9 },
-  bronze_rivets:        { tc: '青銅鉚釘', en: 'Bronze Rivets', src: 'craft', note: '鍛/甲 Lv3 | NPC 13G（蜥蜴人/素材商）', npcGil: 13 },
-  iron_ingot:           { tc: '黑鐵錠', en: 'Iron Ingot', src: 'craft', note: '鍛/甲 Lv16 | NPC 68G（蜥蜴人/行會商）', npcGil: 68 },
-  iron_nails:           { tc: '黑鐵釘', en: 'Iron Nails', src: 'craft', note: '鍛鐵 Lv16' },
-  iron_rivets:          { tc: '黑鐵鉚釘', en: 'Iron Rivets', src: 'craft', note: '鍛/甲 Lv18 | NPC 73G（蜥蜴人/素材商）', npcGil: 73 },
-  steel_ingot:          { tc: '白鋼錠', en: 'Steel Ingot', src: 'craft', note: '鍛/甲 Lv26 | NPC 258G（蜥蜴人族）', npcGil: 258 },
-  steel_nails:          { tc: '白鋼釘', en: 'Steel Nails', src: 'craft', note: '鍛鐵 Lv27' },
-  steel_rivets:         { tc: '白鋼鉚釘', en: 'Steel Rivets', src: 'craft', note: '鍛/甲 Lv29 | NPC 313G（蜥蜴人族）', npcGil: 313 },
-  steel_plate:          { tc: '白鋼板', en: 'Steel Plate', src: 'craft', note: '鑄甲 Lv27 | NPC 610G（蜥蜴人族）', npcGil: 610 },
-  steel_joint_plate:    { tc: '白鋼連接板', en: 'Steel Joint Plate', src: 'craft', note: '鑄甲 Lv27' },
-  silver_ingot:         { tc: '白銀錠', en: 'Silver Ingot', src: 'craft', note: '雕金 Lv23' },
-  mythril_ingot:        { tc: '秘銀錠', en: 'Mythril Ingot', src: 'craft', note: '鍛/甲/雕 Lv38 | NPC 514G（蜥蜴人族）', npcGil: 514 },
-  mythril_rivets:       { tc: '秘銀鉚釘', en: 'Mythril Rivets', src: 'craft', note: '鍛/甲 Lv39 | NPC 583G（蜥蜴人族）', npcGil: 583 },
-  mythril_plate:        { tc: '秘銀板', en: 'Mythril Plate', src: 'craft', note: '鑄甲 Lv38' },
-  electrum_ingot:       { tc: '綠金錠', en: 'Electrum Ingot', src: 'craft', note: '雕金 Lv42' },
-  cobalt_ingot:         { tc: '鈷鐵錠', en: 'Cobalt Ingot', src: 'craft', note: '鍛/甲 Lv42' },
-  cobalt_nails:         { tc: '鈷鐵釘', en: 'Cobalt Nails', src: 'craft', note: '鍛鐵 Lv44' },
-  cobalt_rivets:        { tc: '鈷鐵鉚釘', en: 'Cobalt Rivets', src: 'craft', note: '鍛/甲 Lv43' },
-  cobalt_plate:         { tc: '鈷鐵板', en: 'Cobalt Plate', src: 'craft', note: '鑄甲 Lv43' },
-  cobalt_joint_plate:   { tc: '鈷鐵連接板', en: 'Cobalt Joint Plate', src: 'craft', note: '鑄甲 Lv44' },
-  cobalt_rings:         { tc: '鈷鐵環', en: 'Cobalt Rings', src: 'craft', note: '鑄甲 Lv43' },
-  darksteel_nugget:     { tc: '玄鋼塊', en: 'Darksteel Nugget', src: 'craft', note: '鍛/甲 Lv50★' },
-  darksteel_ingot:      { tc: '玄鋼錠', en: 'Darksteel Ingot', src: 'craft', note: '鍛/甲 Lv50★★' },
-  darksteel_rivets:     { tc: '玄鋼鉚釘', en: 'Darksteel Rivets', src: 'craft', note: '鍛/甲 Lv50★' },
-  darksteel_plate:      { tc: '玄鋼板', en: 'Darksteel Plate', src: 'craft', note: '鑄甲 Lv50★' },
-  rose_gold_nugget:     { tc: '玫瑰金塊', en: 'Rose Gold Nugget', src: 'craft', note: '雕金 Lv50★' },
-  rose_gold_ingot:      { tc: '玫瑰金錠', en: 'Rose Gold Ingot', src: 'craft', note: '雕金 Lv50★★' },
-  gold_ingot:           { tc: '黃金錠', en: 'Gold Ingot', src: 'craft', note: '雕金 Lv50★ (秘笈1) | 潛水艇沉船點也會帶回' },
-  platinum_nugget:      { tc: '白金塊', en: 'Platinum Nugget', src: 'craft', note: '雕金 Lv50★ (秘笈1)' },
-  platinum_ingot:       { tc: '白金錠', en: 'Platinum Ingot', src: 'craft', note: '雕金 Lv50★★ (秘笈2)' },
-  wolfram_ingot:        { tc: '鎢鋼錠', en: 'Wolfram Ingot', src: 'craft', note: '鍛鐵 Lv50★★★ (秘笈1)' },
-  wolfram_square:       { tc: '鎢鋼方板', en: 'Wolfram Square', src: 'craft', note: '鑄甲 Lv50★★★ (秘笈1)' },
-  garlond_steel:        { tc: '加隆德鋼', en: 'Garlond Steel', src: 'craft', note: '鍛/甲 Lv52 (秘笈1) | 遠航探索亦偶爾帶回' },
-  galvanized_garlond_steel: { tc: '鍍鋅加隆德鋼', en: 'Galvanized Garlond Steel', src: 'craft', note: '鍛/甲 Lv60 (秘笈4)' },
-  mythrite_nugget:      { tc: '靈銀塊', en: 'Mythrite Nugget', src: 'craft', note: '鍛/甲 Lv51' },
-  mythrite_rivets:      { tc: '靈銀鉚釘', en: 'Mythrite Rivets', src: 'craft', note: '鍛/甲 Lv51 | NPC 2652G（田園郡）', npcGil: 2652 },
-  mythrite_ingot:       { tc: '靈銀錠', en: 'Mythrite Ingot', src: 'craft', note: '鍛/甲/雕 Lv52 | NPC 2652G（田園郡）', npcGil: 2652 },
-  titanium_nugget:      { tc: '白鈦塊', en: 'Titanium Nugget', src: 'craft', note: '鍛/甲 Lv54 | NPC 2692G（骨頜族）', npcGil: 2692 },
-  titanium_ingot:       { tc: '白鈦錠', en: 'Titanium Ingot', src: 'craft', note: '鍛/甲 Lv56 | NPC 2856G（田園郡）', npcGil: 2856 },
-  hardsilver_nugget:    { tc: '硬銀塊', en: 'Hardsilver Nugget', src: 'craft', note: '雕金 Lv54 | NPC 2692G（田園郡）', npcGil: 2692 },
-  hardsilver_ingot:     { tc: '硬銀錠', en: 'Hardsilver Ingot', src: 'craft', note: '雕金 Lv56 | NPC 2856G（田園郡）', npcGil: 2856 },
-  adamantite_nugget:    { tc: '精金塊', en: 'Adamantite Nugget', src: 'craft', note: '鍛/甲 Lv58 | NPC 2958G（田園郡）', npcGil: 2958 },
-  adamantite_rivets:    { tc: '精金鉚釘', en: 'Adamantite Rivets', src: 'craft', note: '鍛/甲 Lv58 | NPC 3016G（田園郡）', npcGil: 3016 },
-  aurum_regis_nugget:   { tc: '皇金塊', en: 'Aurum Regis Nugget', src: 'craft', note: '雕金 Lv58 | NPC 2930G（骨頜族）', npcGil: 2930 },
-  aurum_regis_ingot:    { tc: '皇金錠', en: 'Aurum Regis Ingot', src: 'craft', note: '雕金 Lv60 (秘笈3)' },
-  high_mythrite_ingot:  { tc: '高純靈銀錠', en: 'High Mythrite Ingot', src: 'craft', note: '鍛/甲 Lv60★★ (秘笈4)' },
-  eikon_iron_ingot:     { tc: '亞拉戈神典鐵錠', en: 'Eikon Iron Ingot', src: 'craft', note: '雕金 Lv60★★ (秘笈4)' },
-  koppranickel_nugget:  { tc: '白銅塊', en: 'Koppranickel Nugget', src: 'craft', note: '雕金 Lv61 | NPC 3111G（神拳痕）', npcGil: 3111 },
-  molybdenum_ingot:     { tc: '鉬錠', en: 'Molybdenum Ingot', src: 'craft', note: '鍛/甲 Lv68 | NPC 3792G（神拳痕）', npcGil: 3792 },
-  pure_titanium_plate:  { tc: '純白鈦板', en: 'Pure Titanium Plate', src: 'craft', note: '鍛/甲 Lv70★ (秘笈4)' },
-  celestine:            { tc: '蒼天石', en: 'Celestine', src: 'craft', note: '雕金 Lv54 (秘笈1)' },
-  kamacite:             { tc: '鐵隕石錠', en: 'Kamacite', src: 'craft', note: '鍛/甲 Lv60★ (秘笈3)' },
-  larimar:              { tc: '海紋石', en: 'Larimar', src: 'craft', note: '雕金 Lv53' },
-  topaz:                { tc: '黃玉', en: 'Topaz', src: 'craft', note: '雕金 Lv50★ (秘笈1)' },
-  triphane:             { tc: '鋰輝石', en: 'Triphane', src: 'craft', note: '雕金 Lv61' },
-  rhodonite:            { tc: '薔薇輝石', en: 'Rhodonite', src: 'craft', note: '雕金 Lv70 | NPC 5880G（神拳痕）', npcGil: 5880 },
-  basilisk_whetstone:   { tc: '毒蜥蜴砥石', en: 'Basilisk Whetstone', src: 'craft', note: '雕金 Lv40' },
+  // --- 金屬與寶石半成品 ---
+  bronze_ingot:             { id: 5056,  tc: '青銅錠',       chs: '青铜锭',       en: 'Bronze Ingot',            src: 'craft', note: '鍛/甲 Lv1 | NPC 9G', npcGil: 9 },
+  bronze_rivets:            { id: 5091,  tc: '青銅鉚釘',     chs: '青铜铆钉',     en: 'Bronze Rivets',           src: 'craft', note: '鍛/甲 Lv3 | NPC 13G（蜥蜴人/素材商）', npcGil: 13 },
+  iron_ingot:               { id: 5057,  tc: '黑鐵錠',       chs: '黑铁锭',       en: 'Iron Ingot',              src: 'craft', note: '鍛/甲 Lv16 | NPC 68G（蜥蜴人/素材商）', npcGil: 68 },
+  iron_nails:               { id: 7018,  tc: '黑鐵釘',       chs: '黑铁钉',       en: 'Iron Nails',              src: 'craft', note: '鍛鐵 Lv16' },
+  iron_rivets:              { id: 5092,  tc: '黑鐵鉚釘',     chs: '黑铁铆钉',     en: 'Iron Rivets',             src: 'craft', note: '鍛/甲 Lv18 | NPC 73G（蜥蜴人/素材商）', npcGil: 73 },
+  steel_ingot:              { id: 5058,  tc: '白鋼錠',       chs: '白钢锭',       en: 'Steel Ingot',             src: 'craft', note: '鍛/甲 Lv26 | NPC 258G（蜥蜴人族）', npcGil: 258 },
+  steel_nails:              { id: 7019,  tc: '白鋼釘',       chs: '白钢钉',       en: 'Steel Nails',             src: 'craft', note: '鍛鐵 Lv27' },
+  steel_rivets:             { id: 5093,  tc: '白鋼鉚釘',     chs: '白钢铆钉',     en: 'Steel Rivets',            src: 'craft', note: '鍛/甲 Lv29 | NPC 313G（蜥蜴人族）', npcGil: 313 },
+  steel_plate:              { id: 5073,  tc: '白鋼板',       chs: '白钢板',       en: 'Steel Plate',             src: 'craft', note: '鑄甲 Lv27 | NPC 610G（蜥蜴人族）', npcGil: 610 },
+  steel_joint_plate:        { id: 7022,  tc: '白鋼連接板',   chs: '白钢连接板',   en: 'Steel Joint Plate',       src: 'craft', note: '鑄甲 Lv27' },
+  silver_ingot:             { id: 5064,  tc: '白銀錠',       chs: '白银锭',       en: 'Silver Ingot',            src: 'craft', note: '雕金 Lv23' },
+  mythril_ingot:            { id: 5065,  tc: '秘銀錠',       chs: '秘银锭',       en: 'Mythril Ingot',           src: 'craft', note: '鍛/甲/雕 Lv38 | NPC 514G（蜥蜴人族）', npcGil: 514 },
+  mythril_rivets:           { id: 5099,  tc: '秘銀鉚釘',     chs: '秘银铆钉',     en: 'Mythril Rivets',          src: 'craft', note: '鍛/甲 Lv39 | NPC 583G（蜥蜴人族）', npcGil: 583 },
+  mythril_plate:            { id: 5079,  tc: '秘銀板',       chs: '秘银板',       en: 'Mythril Plate',           src: 'craft', note: '鑄甲 Lv38' },
+  electrum_ingot:           { id: 5066,  tc: '綠金錠',       chs: '绿金锭',       en: 'Electrum Ingot',          src: 'craft', note: '雕金 Lv42' },
+  cobalt_ingot:             { id: 5059,  tc: '鈷鐵錠',       chs: '钴铁锭',       en: 'Cobalt Ingot',            src: 'craft', note: '鍛/甲 Lv42' },
+  cobalt_nails:             { id: 7020,  tc: '鈷鐵釘',       chs: '钴铁钉',       en: 'Cobalt Nails',            src: 'craft', note: '鍛鐵 Lv44' },
+  cobalt_rivets:            { id: 5094,  tc: '鈷鐵鉚釘',     chs: '钴铁铆钉',     en: 'Cobalt Rivets',           src: 'craft', note: '鍛/甲 Lv43' },
+  cobalt_plate:             { id: 5074,  tc: '鈷鐵板',       chs: '钴铁板',       en: 'Cobalt Plate',            src: 'craft', note: '鑄甲 Lv43' },
+  cobalt_joint_plate:       { id: 7023,  tc: '鈷鐵連接板',   chs: '钴铁连接板',   en: 'Cobalt Joint Plate',      src: 'craft', note: '鑄甲 Lv44' },
+  cobalt_rings:             { id: 5084,  tc: '鈷鐵環',       chs: '钴铁环',       en: 'Cobalt Rings',            src: 'craft', note: '鑄甲 Lv43' },
+  darksteel_nugget:         { id: 5061,  tc: '玄鋼塊',       chs: '玄钢块',       en: 'Darksteel Nugget',        src: 'craft', note: '鍛/甲 Lv50★' },
+  darksteel_ingot:          { id: 5060,  tc: '玄鋼錠',       chs: '玄钢锭',       en: 'Darksteel Ingot',         src: 'craft', note: '鍛/甲 Lv50★★' },
+  darksteel_rivets:         { id: 5095,  tc: '玄鋼鉚釘',     chs: '玄钢铆钉',     en: 'Darksteel Rivets',        src: 'craft', note: '鍛/甲 Lv50★' },
+  darksteel_plate:          { id: 5075,  tc: '玄鋼板',       chs: '玄钢板',       en: 'Darksteel Plate',         src: 'craft', note: '鑄甲 Lv50★' },
+  rose_gold_nugget:         { id: 5068,  tc: '玫瑰金塊',     chs: '玫瑰金块',     en: 'Rose Gold Nugget',        src: 'craft', note: '雕金 Lv50★' },
+  rose_gold_ingot:          { id: 5067,  tc: '玫瑰金錠',     chs: '玫瑰金锭',     en: 'Rose Gold Ingot',         src: 'craft', note: '雕金 Lv50★★' },
+  gold_ingot:               { id: 5069,  tc: '黃金錠',       chs: '黄金锭',       en: 'Gold Ingot',              src: 'craft', note: '雕金 Lv50★ (秘笈1) | 潛水艇沉船點也會帶回' },
+  platinum_nugget:          { id: 9359,  tc: '白金塊',       chs: '白金块',       en: 'Platinum Nugget',         src: 'craft', note: '雕金 Lv50★ (秘笈1)' },
+  platinum_ingot:           { id: 9360,  tc: '白金錠',       chs: '白金锭',       en: 'Platinum Ingot',          src: 'craft', note: '雕金 Lv50★★ (秘笈2)' },
+  wolfram_ingot:            { id: 7607,  tc: '鎢鋼錠',       chs: '钨钢锭',       en: 'Wolfram Ingot',           src: 'craft', note: '鍛鐵 Lv50★★★ (秘笈1)' },
+  wolfram_square:           { id: 8029,  tc: '鎢鋼方板',     chs: '钨钢方板',     en: 'Wolfram Square',          src: 'craft', note: '鑄甲 Lv50★★★ (秘笈1)' },
+  garlond_steel:            { id: 12913, tc: '加隆德鋼',     chs: '加隆德钢',     en: 'Garlond Steel',           src: 'craft', note: '鍛/甲 Lv52 (秘笈1) | 遠航探索亦偶爾帶回' },
+  galvanized_garlond_steel: { id: 14935, tc: '超硬加隆德鋼', chs: '超硬加隆德钢', en: 'Galvanized Garlond Steel',src: 'craft', note: '鍛/甲 Lv60 (秘笈4)' },
+  mythrite_nugget:          { id: 12518, tc: '靈銀塊',       chs: '灵银块',       en: 'Mythrite Nugget',         src: 'craft', note: '鍛/甲/雕 Lv51 | NPC 2376G（田園郡）', npcGil: 2376 },
+  mythrite_rivets:          { id: 12528, tc: '靈銀鉚釘',     chs: '灵银铆钉',     en: 'Mythrite Rivets',         src: 'craft', note: '鍛/甲 Lv51 | NPC 2652G（田園郡）', npcGil: 2652 },
+  mythrite_ingot:           { id: 12519, tc: '靈銀錠',       chs: '灵银锭',       en: 'Mythrite Ingot',          src: 'craft', note: '鍛/甲/雕 Lv52 | NPC 2652G（田園郡）', npcGil: 2652 },
+  titanium_nugget:          { id: 12524, tc: '白鈦塊',       chs: '白钛块',       en: 'Titanium Nugget',         src: 'craft', note: '鍛/甲 Lv54 | NPC 2692G（骨頜族/田園郡）', npcGil: 2692 },
+  titanium_ingot:           { id: 12525, tc: '白鈦錠',       chs: '白钛锭',       en: 'Titanium Ingot',          src: 'craft', note: '鍛/甲 Lv56 | NPC 2856G（田園郡）', npcGil: 2856 },
+  hardsilver_nugget:        { id: 12520, tc: '硬銀塊',       chs: '硬银块',       en: 'Hardsilver Nugget',       src: 'craft', note: '雕金 Lv54 | NPC 2692G（田園郡）', npcGil: 2692 },
+  hardsilver_ingot:         { id: 12521, tc: '硬銀錠',       chs: '硬银锭',       en: 'Hardsilver Ingot',        src: 'craft', note: '雕金 Lv56 | NPC 2856G（田園郡）', npcGil: 2856 },
+  adamantite_nugget:        { id: 12526, tc: '精金塊',       chs: '精金块',       en: 'Adamantite Nugget',       src: 'craft', note: '鍛/甲 Lv58 | NPC 2958G（田園郡）', npcGil: 2958 },
+  adamantite_rivets:        { id: 12530, tc: '精金鉚釘',     chs: '精金铆钉',     en: 'Adamantite Rivets',       src: 'craft', note: '鍛/甲 Lv58 | NPC 3016G（田園郡）', npcGil: 3016 },
+  aurum_regis_nugget:       { id: 12522, tc: '皇金塊',       chs: '皇金块',       en: 'Aurum Regis Nugget',      src: 'craft', note: '雕金 Lv58 | NPC 2930G（骨頜族/田園郡）', npcGil: 2930 },
+  aurum_regis_ingot:        { id: 12523, tc: '皇金錠',       chs: '皇金锭',       en: 'Aurum Regis Ingot',       src: 'craft', note: '雕金 Lv60（產3・秘笈3）' },
+  high_mythrite_ingot:      { id: 14146, tc: '光銀錠',       chs: '光银锭',       en: 'High Mythrite Ingot',     src: 'craft', note: '鍛/甲 Lv60★★ (秘笈4)' },
+  eikon_iron_ingot:         { id: 14149, tc: '荒神鋼錠',     chs: '荒神钢锭',     en: 'Eikon Iron Ingot',        src: 'craft', note: '雕金 Lv60★★ (秘笈4)' },
+  koppranickel_nugget:      { id: 19938, tc: '白銅塊',       chs: '白铜块',       en: 'Koppranickel Nugget',     src: 'craft', note: '雕金 Lv61 | NPC 3111G（神拳痕）', npcGil: 3111 },
+  molybdenum_ingot:         { id: 19947, tc: '鉬鋼錠',       chs: '钼钢锭',       en: 'Molybdenum Ingot',        src: 'craft', note: '鍛/甲 Lv68 | NPC 3468G（神拳痕）', npcGil: 3468 },
+  pure_titanium_plate:      { id: 26532, tc: '純鈦板',       chs: '纯钛板',       en: 'Pure Titanium Plate',     src: 'craft', note: '鍛/甲 Lv70★ (秘笈4)' },
+  celestine:                { id: 12912, tc: '蒼天石',       chs: '苍天石',       en: 'Celestine',               src: 'craft', note: '雕金 Lv54 (秘笈1)' },
+  kamacite:                 { id: 25009, tc: '鐵紋鋼',       chs: '铁纹钢',       en: 'Kamacite',                src: 'craft', note: '鍛/甲 Lv60★ (秘笈3)' },
+  larimar:                  { id: 12541, tc: '水淙石',       chs: '水淙石',       en: 'Larimar',                 src: 'craft', note: '雕金 Lv53 | NPC 4452G（烏爾達哈珠寶店）', npcGil: 4452 },
+  topaz:                    { id: 5190,  tc: '黃玉',         chs: '黄玉',         en: 'Topaz',                   src: 'craft', note: '雕金 Lv50★' },
+  triphane:                 { id: 19962, tc: '鋰輝石',       chs: '锂辉石',       en: 'Triphane',                src: 'craft', note: '雕金 Lv61 | NPC 5124G（烏爾達哈珠寶店）', npcGil: 5124 },
+  rhodonite:                { id: 19967, tc: '薔薇輝石',     chs: '蔷薇辉石',     en: 'Rhodonite',               src: 'craft', note: '雕金 Lv70 | NPC 5880G（烏爾達哈珠寶店）', npcGil: 5880 },
+  basilisk_whetstone:       { id: 5262,  tc: '蛋殼磨刀石',   chs: '蛋壳磨刀石',   en: 'Basilisk Whetstone',      src: 'craft', note: '雕金 Lv40' },
 
-  boar_leather:         { tc: '野豬革', en: 'Boar Leather', src: 'craft', note: '製革 Lv33' },
-  hippogryph_leather:   { tc: '駿鷹革', en: 'Hippogryph Leather', src: 'craft', note: '製革 Lv50★' },
-  hard_hippogryph_leather: { tc: '硬駿鷹革', en: 'Hard Hippogryph Leather', src: 'craft', note: '製革 Lv50★★' },
-  saurian_leather:      { tc: '蜥蜴革', en: 'Saurian Leather', src: 'craft', note: '製革 Lv50★★★ (秘笈1)' },
-  uraeus_leather:       { tc: '水蜥革', en: 'Uraeus Leather', src: 'craft', note: '製革 Lv43' },
-  wyvern_leather:       { tc: '飛龍革', en: 'Wyvern Leather', src: 'craft', note: '製革 Lv52 | NPC 3276G（田園郡）', npcGil: 3276 },
-  dhalmel_leather:      { tc: '長頸駝革', en: 'Dhalmel Leather', src: 'craft', note: '製革 Lv54 | NPC 3402G（田園郡）', npcGil: 3402 },
-  dragon_leather:       { tc: '龍革', en: 'Dragon Leather', src: 'craft', note: '製革 Lv56 | NPC 3528G（田園郡）', npcGil: 3528 },
-  amphiptere_leather:   { tc: '雙足飛龍革', en: 'Amphiptere Leather', src: 'craft', note: '製革 Lv58 | NPC 3654G（田園郡）', npcGil: 3654 },
-  gagana_leather:       { tc: '鉗嘴鱷革', en: 'Gagana Leather', src: 'craft', note: '製革 Lv61 | NPC 3843G（神拳痕）', npcGil: 3843 },
-  chimera_leather:      { tc: '亞拉戈高位合成獸革', en: 'High Allagan Chimera Leather', src: 'craft', note: '製革 Lv55 (秘笈1)' },
-  linen_yarn:           { tc: '亞麻線', en: 'Linen Yarn', src: 'craft', note: '裁衣 Lv32（產2）| NPC 186G（妖精族）', npcGil: 186 },
-  cotton_yarn:          { tc: '草棉線', en: 'Cotton Yarn', src: 'craft', note: '裁衣 Lv12（產2）' },
-  beeswax:              { tc: '蜂蠟', en: 'Beeswax', src: 'craft', note: '煉金 Lv10 | NPC 14G（房區素材商）', npcGil: 14 },
-  linen_canvas:         { tc: '亞麻帆布', en: 'Linen Canvas', src: 'craft', note: '裁衣 Lv36' },
-  silk_thread:          { tc: '天蠶絲', en: 'Silk Thread', src: 'craft', note: '裁衣 Lv50★（產2）' },
-  vanya_silk:           { tc: '梵雅絲綢', en: 'Vanya Silk', src: 'craft', note: '裁衣 Lv50★★' },
-  farreach_canvas:      { tc: '致遠帆布', en: 'Farreach Canvas', src: 'craft', note: '裁衣 Lv53 (秘笈1)' },
-  horn_glue:            { tc: '鬼膠', en: 'Horn Glue', src: 'craft', note: '煉金 Lv30' },
-  linseed_oil:          { tc: '亞麻油', en: 'Linseed Oil', src: 'craft', note: '煉金 Lv29' },
-  varnish:              { tc: '清漆', en: 'Varnish', src: 'craft', note: '煉金 Lv41' },
-  void_glue:            { tc: '黑膠', en: 'Void Glue', src: 'craft', note: '煉金 Lv51 | NPC 3672G（田園郡）', npcGil: 3672 },
-  wing_glue:            { tc: '翼膠', en: 'Wing Glue', src: 'craft', note: '煉金 Lv55 | NPC 3960G（田園郡）', npcGil: 3960 },
-  natron:               { tc: '泡鹼', en: 'Natron', src: 'craft', note: '煉金 Lv25' },
-  clear_glass_lens:     { tc: '玻璃板', en: 'Clear Glass Lens', src: 'craft', note: '煉金 Lv28 | NPC 53G（房區素材商）', npcGil: 53 },
-  tempered_glass:       { tc: '強化玻璃板', en: 'Tempered Glass', src: 'craft', note: '煉金 Lv60★ (秘笈4)' },
-  enchanted_hardsilver_ink:{ tc: '硬銀附魔墨水', en: 'Enchanted Hardsilver Ink', src: 'craft', note: '煉金 Lv54 | NPC 3402G（田園郡）', npcGil: 3402 },
-  holy_water:           { tc: '聖水', en: 'Holy Water', src: 'craft', note: '煉金 Lv52（產3）| NPC 2236G（田園郡）', npcGil: 2236 },
-  hallowed_water:       { tc: '聖別聖水', en: 'Hallowed Water', src: 'craft', note: '煉金 Lv56（產3）' },
-  astral_oil:           { tc: '星極油', en: 'Astral Oil', src: 'craft', note: '煉金 Lv60★（產4・秘笈3）' },
+  // --- 皮革 / 布料 / 煉金半成品 ---
+  boar_leather:             { id: 5282,  tc: '野豬革',       chs: '野猪革',       en: 'Boar Leather',            src: 'craft', note: '製革 Lv33' },
+  hippogryph_leather:       { id: 5288,  tc: '駿鷹革',       chs: '骏鹰革',       en: 'Hippogryph Leather',      src: 'craft', note: '製革 Lv50★' },
+  hard_hippogryph_leather:  { id: 5289,  tc: '駿鷹軟革',     chs: '骏鹰软革',     en: 'Hard Hippogryph Leather', src: 'craft', note: '製革 Lv50★★' },
+  saurian_leather:          { id: 7608,  tc: '蛟蜥革',       chs: '蛟蜥革',       en: 'Saurian Leather',         src: 'craft', note: '製革 Lv50★★★ (秘笈1)' },
+  uraeus_leather:           { id: 5287,  tc: '聖蜥蜴革',     chs: '圣蜥蜴革',     en: 'Uraeus Leather',          src: 'craft', note: '製革 Lv43' },
+  wyvern_leather:           { id: 12563, tc: '飛龍革',       chs: '飞龙革',       en: 'Wyvern Leather',          src: 'craft', note: '製革 Lv52 | NPC 3276G（田園郡）', npcGil: 3276 },
+  dhalmel_leather:          { id: 12564, tc: '長頸駝革',     chs: '长颈驼革',     en: 'Dhalmel Leather',         src: 'craft', note: '製革 Lv54 | NPC 3402G（田園郡）', npcGil: 3402 },
+  dragon_leather:           { id: 12565, tc: '巨龍革',       chs: '巨龙革',       en: 'Dragon Leather',          src: 'craft', note: '製革 Lv56 | NPC 3528G（田園郡）', npcGil: 3528 },
+  amphiptere_leather:       { id: 12566, tc: '安菲瑟龍革',   chs: '安菲瑟龙革',   en: 'Amphiptere Leather',      src: 'craft', note: '製革 Lv58 | NPC 3654G（田園郡）', npcGil: 3654 },
+  gagana_leather:           { id: 19993, tc: '迦迦納怪鳥革', chs: '迦迦纳怪鸟革', en: 'Gagana Leather',          src: 'craft', note: '製革 Lv61 | NPC 3843G（神拳痕）', npcGil: 3843 },
+  chimera_leather:          { id: 12233, tc: '亞拉戈高位合成生物革', chs: '亚拉戈高位合成生物革', en: 'High Allagan Chimera Leather', src: 'craft', note: '製革 Lv55 (秘笈1)' },
+  linen_yarn:               { id: 5336,  tc: '亞麻線',       chs: '亚麻线',       en: 'Linen Yarn',              src: 'craft', note: '裁衣 Lv32（產2）| NPC 186G（妖精族）', npcGil: 186 },
+  cotton_yarn:              { id: 5334,  tc: '棉線',         chs: '棉线',         en: 'Cotton Yarn',             src: 'craft', note: '裁衣 Lv12（產2）| NPC 22G（素材商）', npcGil: 22 },
+  beeswax:                  { id: 5515,  tc: '蜂蠟',         chs: '蜂蜡',         en: 'Beeswax',                 src: 'craft', note: '煉金 Lv10 | NPC 14G（房區素材商）', npcGil: 14 },
+  linen_canvas:             { id: 7026,  tc: '亞麻帆布',     chs: '亚麻帆布',     en: 'Linen Canvas',            src: 'craft', note: '裁衣 Lv36' },
+  silk_thread:              { id: 5338,  tc: '天蠶絲',       chs: '天蚕丝',       en: 'Silk Thread',             src: 'craft', note: '裁衣 Lv50★（產2）' },
+  vanya_silk:               { id: 5330,  tc: '天蠶絹布',     chs: '天蚕绢布',     en: 'Vanya Silk',              src: 'craft', note: '裁衣 Lv50★★' },
+  farreach_canvas:          { id: 12231, tc: '致遠帆布',     chs: '致远帆布',     en: 'Farreach Canvas',         src: 'craft', note: '裁衣 Lv53 (秘笈1)' },
+  horn_glue:                { id: 5505,  tc: '鬼膠',         chs: '鬼胶',         en: 'Horn Glue',               src: 'craft', note: '煉金 Lv30' },
+  linseed_oil:              { id: 5485,  tc: '亞麻油',       chs: '亚麻油',       en: 'Linseed Oil',             src: 'craft', note: '煉金 Lv29' },
+  varnish:                  { id: 7017,  tc: '清漆',         chs: '清漆',         en: 'Varnish',                 src: 'craft', note: '煉金 Lv41' },
+  void_glue:                { id: 5506,  tc: '黑膠',         chs: '黑胶',         en: 'Void Glue',               src: 'craft', note: '煉金 Lv51 | NPC 3672G（田園郡）', npcGil: 3672 },
+  wing_glue:                { id: 5507,  tc: '翼膠',         chs: '翼胶',         en: 'Wing Glue',               src: 'craft', note: '煉金 Lv55 | NPC 3960G（田園郡）', npcGil: 3960 },
+  natron:                   { id: 5522,  tc: '泡鹼',         chs: '泡碱',         en: 'Natron',                  src: 'craft', note: '煉金 Lv25' },
+  clear_glass_lens:         { id: 5512,  tc: '玻璃板',       chs: '玻璃板',       en: 'Clear Glass Lens',        src: 'craft', note: '煉金 Lv28 | NPC 53G（房區素材商）', npcGil: 53 },
+  tempered_glass:           { id: 16908, tc: '強化玻璃板',   chs: '强化玻璃板',   en: 'Tempered Glass',          src: 'craft', note: '煉金 Lv60★ (秘笈4)' },
+  enchanted_hardsilver_ink: { id: 12602, tc: '硬銀附魔墨水', chs: '硬银附魔墨水', en: 'Enchanted Hardsilver Ink',src: 'craft', note: '煉金 Lv54 | NPC 3402G（田園郡）', npcGil: 3402 },
+  holy_water:               { id: 12604, tc: '聖水',         chs: '圣水',         en: 'Holy Water',              src: 'craft', note: '煉金 Lv52（產3）| NPC 2236G（田園郡）', npcGil: 2236 },
+  hallowed_water:           { id: 12605, tc: '祝聖水',       chs: '祝圣水',       en: 'Hallowed Water',          src: 'craft', note: '煉金 Lv56（產3）| NPC 2408G（田園郡）', npcGil: 2408 },
+  astral_oil:               { id: 12606, tc: '星極油',       chs: '星极油',       en: 'Astral Oil',              src: 'craft', note: '煉金 Lv60★（產4・秘笈3）' },
 
-  vivianite:            { tc: '藍鐵礦', en: 'Vivianite', src: 'voyage', note: '飛空艇 雲海01~02 / 潛水艇探索' },
-  raw_celestine:        { tc: '蒼天石原石', en: 'Raw Celestine', src: 'voyage', note: '飛空艇 雲海08~10 / 潛水艇探索' },
-  chimera_hide:         { tc: '合成生物的粗皮', en: 'Chemically Treated Chimera Hide', src: 'voyage', note: '飛空艇 雲海11~13 / 潛水艇探索' },
-  cassia_log:           { tc: '鐵刀木原木', en: 'Cassia Log', src: 'voyage', note: '飛空艇 雲海14~24 / 潛水艇探索' },
-  red_moko_grass:       { tc: '紅莫柯草', en: 'Red Moko Grass', src: 'voyage', note: '飛空艇 雲海03~04 / 潛水艇探索' },
-  kamacite_ore:         { tc: '鐵隕石礦', en: 'Kamacite Ore', src: 'voyage', note: '潛水艇 溺沒海等深海探索' },
-  cryptomeria_log:      { tc: '柳杉原木', en: 'Cryptomeria Log', src: 'voyage', note: '潛水艇 灰海/翠浪海等探索' },
-  pure_titanium_ore:    { tc: '純白鈦礦', en: 'Pure Titanium Ore', src: 'voyage', note: '潛水艇 灰海/翠浪海等探索' },
+  // --- 最底層：遠航探索專用素材 ---
+  vivianite:                { id: 12224, tc: '藍鐵礦',       chs: '蓝铁矿',       en: 'Vivianite',               src: 'voyage', note: '飛空艇 雲海01~02 / 潛水艇探索' },
+  raw_celestine:            { id: 12223, tc: '蒼天石原石',   chs: '苍天石原石',   en: 'Raw Celestine',           src: 'voyage', note: '飛空艇 雲海08~10 / 潛水艇探索' },
+  chimera_hide:             { id: 12222, tc: '合成生物的粗皮', chs: '合成生物的粗皮', en: 'Chemically Treated Chimera Hide', src: 'voyage', note: '飛空艇 雲海11~13 / 潛水艇探索' },
+  cassia_log:               { id: 12221, tc: '鐵刀木',       chs: '铁刀木',       en: 'Cassia Log',              src: 'voyage', note: '飛空艇 雲海14~24 / 潛水艇探索' },
+  red_moko_grass:           { id: 12220, tc: '紅莫柯草',     chs: '红莫柯草',     en: 'Red Moko Grass',          src: 'voyage', note: '飛空艇 雲海03~04 / 潛水艇探索' },
+  kamacite_ore:             { id: 25008, tc: '鐵紋礦石',     chs: '铁纹矿石',     en: 'Kamacite Ore',            src: 'voyage', note: '潛水艇 溺沒海 / 灰海探索' },
+  cryptomeria_log:          { id: 26529, tc: '柳杉原木',     chs: '柳杉原木',     en: 'Cryptomeria Log',         src: 'voyage', note: '潛水艇 灰海 / 翠浪海探索' },
+  pure_titanium_ore:        { id: 26531, tc: '純鈦礦',       chs: '纯钛矿',       en: 'Pure Titanium Ore',       src: 'voyage', note: '潛水艇 灰海 / 翠浪海探索' },
 
-  coke:                 { tc: '焦炭', en: 'Coke', src: 'gc', note: '軍票 ×200 / 藏寶圖', gcCost: 200 },
-  hardened_sap:         { tc: '樹汁塊', en: 'Hardened Sap', src: 'gc', note: '軍票 ×200 / 鳥人幣 / 藏寶圖', gcCost: 200 },
-  animal_fat:           { tc: '獸脂', en: 'Animal Fat', src: 'gc', note: '軍票 ×200 / 鳥人幣 / 藏寶圖', gcCost: 200 },
-  potash:               { tc: '草木灰', en: 'Potash', src: 'gc', note: '軍票 ×200 / 藏寶圖', gcCost: 200 },
-  peacock_ore:          { tc: '孔雀石', en: 'Peacock Ore', src: 'gc', note: '軍票 ×200 / 藏寶圖', gcCost: 200 },
-  aqueous_whetstone:    { tc: '青砥石', en: 'Aqueous Whetstone', src: 'gc', note: '軍票 ×200 / 藏寶圖', gcCost: 200 },
-  emery:                { tc: '剛玉砂', en: 'Emery', src: 'gc', note: '軍票 ×200 / 僱員探險 / 藏寶圖', gcCost: 200 },
-  raziqsand:            { tc: '拉齊克沙', en: 'Raziqsand', src: 'gc', note: '軍票 ×200 / 僱員探險 / 藏寶圖', gcCost: 200 },
-  raziqsap:             { tc: '拉齊克樹汁', en: 'Raziqsap', src: 'gc', note: '軍票 ×200 / 藏寶圖', gcCost: 200 },
-  petrified_log:        { tc: '硅化木', en: 'Petrified Log', src: 'gc', note: '軍票 ×1500 / 鳥人幣×7', gcCost: 1500 },
-  scheelite:            { tc: '白鎢礦', en: 'Scheelite', src: 'gc', note: '軍票 ×1500 / 鳥人幣×7 / 僱員探險', gcCost: 1500 },
-  saurian_skin:         { tc: '蜥蜴的粗皮', en: 'Saurian Skin', src: 'gc', note: '軍票 ×1500 / 鳥人幣×7', gcCost: 1500 },
-  eikon_mythrite:       { tc: '亞拉戈靈銀', en: 'Eikon Mythrite', src: 'gc', note: '軍票兌換 / 藏寶圖 / 道具分解' },
-  eikon_metal:          { tc: '亞拉戈金屬', en: 'Eikon Metal', src: 'gc', note: '軍票兌換 / 藏寶圖 / 道具分解' },
-  glass_fiber:          { tc: '玻璃纖維', en: 'Glass Fiber', src: 'gc', note: '軍票 ×7000 / 莫古力團員兌換 / 寶物庫', gcCost: 7000 },
-  sphalerite:           { tc: '閃鋅礦', en: 'Sphalerite', src: 'scrip', note: '大地紫票 ×10（工票交易員）', scripCost: 10 },
-  carbon_fiber:         { tc: '碳纖維', en: 'Carbon Fiber', src: 'scrip', note: '巧手紫票 ×25（工票交易員）', scripCost: 25 },
-  raziqcoat:            { tc: '拉齊克塗料', en: 'Raziqcoat', src: 'scrip', note: '巧手紫票 / 藏寶圖' },
+  // --- 最底層：軍票 / 詩學 / 紫票兌換 ---
+  coke:                     { id: 5530,  tc: '焦炭',         chs: '焦炭',         en: 'Coke',                    src: 'gc', note: '軍票 ×200 / 藏寶圖', gcCost: 200 },
+  hardened_sap:             { id: 5532,  tc: '樹汁塊',       chs: '树汁块',       en: 'Hardened Sap',            src: 'gc', note: '軍票 ×200 / 鳥人幣 / 藏寶圖', gcCost: 200 },
+  animal_fat:               { id: 5531,  tc: '獸脂',         chs: '兽脂',         en: 'Animal Fat',              src: 'gc', note: '軍票 ×200 / 鳥人幣 / 藏寶圖', gcCost: 200 },
+  potash:                   { id: 5501,  tc: '灰汁',         chs: '灰汁',         en: 'Potash',                  src: 'gc', note: '軍票 ×200 / 鳥人幣 / 藏寶圖', gcCost: 200 },
+  peacock_ore:              { id: 5119,  tc: '斑銅礦',       chs: '斑铜矿',       en: 'Peacock Ore',             src: 'gc', note: '軍票 ×200 / 鳥人幣 / 藏寶圖', gcCost: 200 },
+  aqueous_whetstone:        { id: 5261,  tc: '沉積岩磨刀石', chs: '沉积岩磨刀石', en: 'Aqueous Whetstone',       src: 'gc', note: '軍票 ×200 / 鳥人幣 / 藏寶圖', gcCost: 200 },
+  raziqsap:                 { id: 9369,  tc: '拉吉克靈藥',   chs: '拉吉克灵药',   en: 'Raziqsap',                src: 'gc', note: '軍票 ×250', gcCost: 250 },
+  petrified_log:            { id: 7596,  tc: '矽化木',       chs: '硅化木',       en: 'Petrified Log',           src: 'gc', note: '軍票 ×1500 / 鳥人幣×7', gcCost: 1500 },
+  scheelite:                { id: 7597,  tc: '白鎢礦',       chs: '白钨矿',       en: 'Scheelite',               src: 'gc', note: '軍票 ×1500 / 鳥人幣×7', gcCost: 1500 },
+  saurian_skin:             { id: 7599,  tc: '蛟蜥的粗皮',   chs: '蛟蜥的粗皮',   en: 'Saurian Skin',            src: 'gc', note: '軍票 ×1500 / 鳥人幣×7', gcCost: 1500 },
+  emery:                    { id: 7601,  tc: '金剛砂',       chs: '金刚砂',       en: 'Emery',                   src: 'gc', note: '軍票 ×1500 / 鳥人幣×7', gcCost: 1500 },
+  raziqsand:                { id: 7598,  tc: '拉吉克靈砂',   chs: '拉吉克灵砂',   en: 'Raziqsand',               src: 'gc', note: '軍票 ×1500 / 鳥人幣×7', gcCost: 1500 },
+  glass_fiber:              { id: 15649, tc: '玻璃纖維',     chs: '玻璃纤维',     en: 'Glass Fiber',             src: 'gc', note: '軍票 ×7000 / 莫古力團員 / 寶物庫', gcCost: 7000 },
+  eikon_mythrite:           { id: 14147, tc: '荒神靈銀',     chs: '荒神灵银',     en: 'Eikon Mythrite',          src: 'gc', note: '詩學神典石 ×5 / 空賊通貨 / 寶物庫' },
+  eikon_metal:              { id: 14150, tc: '荒神合金',     chs: '荒神合金',     en: 'Eikon Metal',             src: 'gc', note: '詩學神典石 ×5 / 空賊通貨 / 寶物庫' },
+  sphalerite:               { id: 13750, tc: '閃鋅礦',       chs: '闪锌矿',       en: 'Sphalerite',              src: 'scrip', note: '大地紫票 ×10（工票交易員）', scripCost: 10 },
+  carbon_fiber:             { id: 5339,  tc: '碳纖維',       chs: '碳纤维',       en: 'Carbon Fiber',            src: 'scrip', note: '巧手紫票 ×25（工票交易員）', scripCost: 25 },
+  raziqcoat:                { id: 12932, tc: '拉吉克硬化觸媒', chs: '拉吉克硬化触媒', en: 'Raziqcoat',             src: 'scrip', note: '巧手紫票 ×10（工票交易員）/ 寶物庫', scripCost: 10 },
 
-  yew_log:              { tc: '紫杉原木', en: 'Yew Log', src: 'gather', note: '園藝 Lv19（黑衣森林東部）' },
-  mahogany_log:         { tc: '紅木原木', en: 'Mahogany Log', src: 'gather', note: '園藝 Lv40（東拉諾西亞）' },
-  walnut_log:           { tc: '胡桃原木', en: 'Walnut Log', src: 'gather', note: '園藝 Lv24（黑衣森林南部）' },
-  oak_log:              { tc: '橡木原木', en: 'Oak Log', src: 'gather', note: '園藝 Lv32（黑衣森林北部）' },
-  rosewood_log:         { tc: '紫檀原木', en: 'Rosewood Log', src: 'gather', note: '園藝 Lv46（黑衣森林東部）' },
-  cedar_log:            { tc: '雪松原木', en: 'Cedar Log', src: 'gather', note: '園藝 Lv51（庫爾札斯西部高地）' },
-  dark_chestnut_log:    { tc: '暗栗木原木', en: 'Dark Chestnut Log', src: 'gather', note: '園藝 Lv54（德拉瓦尼亞高地）' },
-  birch_log:            { tc: '樺木原木', en: 'Birch Log', src: 'gather', note: '園藝 Lv58（阿巴拉提亞雲海）' },
-  beech_log:            { tc: '山毛櫸原木', en: 'Beech Log', src: 'gather', note: '園藝 Lv61（基拉巴尼亞邊區）' },
-  flax:                 { tc: '亞麻', en: 'Flax', src: 'gather', note: '園藝 Lv31（黑衣森林南部）' },
-  cotton_boll:          { tc: '草棉', en: 'Cotton Boll', src: 'gather', note: '園藝 Lv14 / NPC 10G' },
-  beehive_chip:         { tc: '蜂巢', en: 'Beehive Chip', src: 'gather', note: '園藝 Lv5 / NPC 5G' },
-  dravanian_mistletoe:  { tc: '德拉瓦尼亞槲寄生', en: 'Dravanian Mistletoe', src: 'gather', note: '園藝 Lv52（翻雲霧海）' },
-  dravanian_spring_water:{ tc: '德拉瓦尼亞天然水', en: 'Dravanian Spring Water', src: 'gather', note: '採掘 Lv52（翻雲霧海）' },
-  abalathian_spring_water:{ tc: '阿巴拉提亞天然水', en: 'Abalathian Spring Water', src: 'gather', note: '採掘 Lv57（阿巴拉提亞雲海）' },
-  abalathian_mistletoe: { tc: '阿巴拉提亞槲寄生', en: 'Abalathian Mistletoe', src: 'timed', note: '限時園藝 Lv58（阿巴拉提亞雲海 ET6:00/18:00）' },
+  // --- 最底層：一般採集 / 限時採集 / 精選 ---
+  yew_log:                  { id: 5386,  tc: '紫杉原木',     chs: '紫杉原木',     en: 'Yew Log',                 src: 'gather', note: '園藝 Lv19（黑衣森林東部）' },
+  mahogany_log:             { id: 5391,  tc: '紅木原木',     chs: '红木原木',     en: 'Mahogany Log',            src: 'gather', note: '園藝 Lv37（東拉諾西亞）' },
+  walnut_log:               { id: 5388,  tc: '胡桃原木',     chs: '胡桃原木',     en: 'Walnut Log',              src: 'gather', note: '園藝 Lv24（黑衣森林南部）' },
+  oak_log:                  { id: 5390,  tc: '橡木原木',     chs: '橡木原木',     en: 'Oak Log',                 src: 'gather', note: '園藝 Lv32（黑衣森林南部）' },
+  rosewood_log:             { id: 5393,  tc: '紫檀原木',     chs: '紫檀原木',     en: 'Rosewood Log',            src: 'gather', note: '園藝 Lv46（黑衣森林東部）' },
+  cedar_log:                { id: 5384,  tc: '雪松原木',     chs: '雪松原木',     en: 'Cedar Log',               src: 'gather', note: '園藝 Lv50（庫爾札斯西部高地）' },
+  dark_chestnut_log:        { id: 12578, tc: '暗栗木原木',   chs: '暗栗木原木',   en: 'Dark Chestnut Log',       src: 'gather', note: '園藝 Lv54（龍堡參天高地）' },
+  birch_log:                { id: 12579, tc: '樺木原木',     chs: '桦木原木',     en: 'Birch Log',               src: 'gather', note: '園藝 Lv58（阿巴拉提亞雲海）' },
+  beech_log:                { id: 19930, tc: '山毛櫸原木',   chs: '山毛榉原木',   en: 'Beech Log',               src: 'gather', note: '園藝 Lv61（基拉巴尼亞邊區）' },
+  flax:                     { id: 5346,  tc: '亞麻',         chs: '亚麻',         en: 'Flax',                    src: 'gather', note: '園藝 Lv31（黑衣森林南部）' },
+  cotton_boll:              { id: 5343,  tc: '草棉',         chs: '草棉',         en: 'Cotton Boll',             src: 'gather', note: '園藝 Lv14 / NPC 10G' },
+  beehive_chip:             { id: 5516,  tc: '蜂巢',         chs: '蜂巢',         en: 'Beehive Chip',            src: 'gather', note: '園藝 Lv5 / NPC 5G' },
+  dravanian_mistletoe:      { id: 12943, tc: '龍堡槲寄生',   chs: '龙堡槲寄生',   en: 'Dravanian Mistletoe',     src: 'timed',  note: '限時園藝 Lv54（翻雲霧海 ET0:00/12:00）/ NPC 1893G' },
+  dravanian_spring_water:   { id: 12631, tc: '龍堡天然水',   chs: '龙堡天然水',   en: 'Dravanian Spring Water',  src: 'gather', note: '採掘 Lv54（龍堡參天高地）' },
+  abalathian_spring_water:  { id: 12632, tc: '阿巴拉提亞天然水', chs: '阿巴拉提亚天然水', en: 'Abalathian Spring Water', src: 'gather', note: '採掘 Lv57（阿巴拉提亞雲海）' },
+  abalathian_mistletoe:     { id: 12944, tc: '阿巴拉提亞槲寄生', chs: '阿巴拉提亚槲寄生', en: 'Abalathian Mistletoe', src: 'timed', note: '限時園藝 Lv58（雲海 ET6:00/18:00）/ NPC 3370G' },
 
-  spruce_log:           { tc: '雲杉原木', en: 'Spruce Log', src: 'timed', note: '限時園藝 Lv50★（庫爾札斯中央 ET9:00）' },
-  scarlet_sap:          { tc: '緋紅樹液', en: 'Scarlet Sap', src: 'timed', note: '限時園藝 Lv50★（黑衣北部 ET3:00）/ 雲海04' },
-  twincoon:             { tc: '蠶繭', en: 'Twincoon', src: 'timed', note: '限時園藝 Lv50★（黑衣東部 ET17:00）' },
-  shroud_tea_leaves:    { tc: '黑衣香茶葉', en: 'Shroud Tea Leaves', src: 'timed', note: '限時園藝 Lv50★（黑衣中央 ET1:00）' },
-  coerthan_tea_leaves:  { tc: '庫爾札斯茶葉', en: 'Coerthan Tea Leaves', src: 'gather', note: '園藝 Lv53（庫爾札斯西部高地）/ NPC 1485G' },
-  seventh_heaven:       { tc: '七重天', en: 'Seventh Heaven', src: 'timed', note: '傳說園藝 Lv60★（翻雲霧海 ET4:00/16:00）' },
+  spruce_log:               { id: 5395,  tc: '雲杉原木',     chs: '云杉原木',     en: 'Spruce Log',              src: 'timed',  note: '限時園藝 Lv50★（庫爾札斯中央 ET9:00）' },
+  scarlet_sap:              { id: 7590,  tc: '緋紅樹汁',     chs: '绯红树汁',     en: 'Scarlet Sap',             src: 'timed',  note: '限時園藝 Lv50★（黑衣北部 ET3:00）/ 雲海04' },
+  twincoon:                 { id: 5350,  tc: '蠶繭',         chs: '蚕茧',         en: 'Twincoon',                src: 'timed',  note: '限時園藝 Lv50★（黑衣東部 ET1:00）' },
+  shroud_tea_leaves:        { id: 7591,  tc: '提諾爾卡茶葉', chs: '提诺尔卡茶叶', en: 'Shroud Tea Leaves',       src: 'timed',  note: '限時園藝 Lv50★（黑衣中央 ET2:00）' },
+  coerthan_tea_leaves:      { id: 12882, tc: '庫爾札斯茶葉', chs: '库尔札斯茶叶', en: 'Coerthan Tea Leaves',     src: 'timed',  note: '限時園藝 Lv53（庫爾札斯西部 ET10:00/22:00）/ NPC 1485G' },
+  seventh_heaven:           { id: 12634, tc: '星極花',       chs: '星极花',       en: 'Seventh Heaven',          src: 'timed',  note: '傳說園藝 Lv60★（翻雲霧海 ET4:00/16:00）' },
 
-  copper_ore:           { tc: '銅礦', en: 'Copper Ore', src: 'npc', note: '採掘 Lv1 / NPC 2G（素材商）' },
-  tin_ore:              { tc: '錫礦', en: 'Tin Ore', src: 'npc', note: '採掘 Lv6 / NPC 2G（素材商）' },
-  iron_ore:             { tc: '鐵礦', en: 'Iron Ore', src: 'npc', note: '採掘 Lv14 / NPC 18G（甲冑行會/地靈商）' },
-  silver_ore:           { tc: '銀礦', en: 'Silver Ore', src: 'gather', note: '採掘 Lv25（南薩納蘭）' },
-  mythril_ore:          { tc: '秘銀礦', en: 'Mythril Ore', src: 'gather', note: '採掘 Lv34（南薩納蘭）' },
-  electrum_ore:         { tc: '綠金礦', en: 'Electrum Ore', src: 'gather', note: '採掘 Lv43（北薩納蘭）' },
-  cobalt_ore:           { tc: '鈷鐵礦', en: 'Cobalt Ore', src: 'gather', note: '採掘 Lv47（北薩納蘭）' },
-  mythrite_sand:        { tc: '靈銀沙', en: 'Mythrite Sand', src: 'gather', note: '採掘 Lv51（庫爾札斯西部高地）' },
-  mythrite_ore:         { tc: '靈銀礦', en: 'Mythrite Ore', src: 'gather', note: '採掘 Lv52（庫爾札斯西部高地）' },
-  titanium_ore:         { tc: '白鈦礦', en: 'Titanium Ore', src: 'gather', note: '採掘 Lv55（德拉瓦尼亞高地）' },
-  cloud_mica:           { tc: '白雲母', en: 'Cloud Mica', src: 'gather', note: '採掘 Lv56（阿巴拉提亞雲海）' },
-  hardsilver_sand:      { tc: '硬銀沙', en: 'Hardsilver Sand', src: 'gather', note: '採掘 Lv56（翻雲霧海）' },
-  hardsilver_ore:       { tc: '硬銀礦', en: 'Hardsilver Ore', src: 'gather', note: '採掘 Lv57（翻雲霧海）' },
-  aurum_regis_sand:     { tc: '皇金沙', en: 'Aurum Regis Sand', src: 'gather', note: '採掘 Lv59（德拉瓦尼亞低地）/ NPC 879G' },
-  koppranickel_sand:    { tc: '白銅沙', en: 'Koppranickel Sand', src: 'gather', note: '採掘 Lv61（基拉巴尼亞邊區）' },
-  molybdenum_ore:       { tc: '鉬礦', en: 'Molybdenum Ore', src: 'gather', note: '採掘 Lv70（基拉巴尼亞湖區）' },
-  alumen:               { tc: '明礬', en: 'Alumen', src: 'gather', note: '採掘 Lv19（東薩納蘭）' },
-  black_alumen:         { tc: '黑明礬', en: 'Black Alumen', src: 'gather', note: '採掘 Lv40（黑衣森林南部）' },
-  gyr_abanian_alumen:   { tc: '基拉巴尼亞明礬', en: 'Gyr Abanian Alumen', src: 'gather', note: '採掘 Lv61（基拉巴尼亞邊區）' },
-  raw_amber:            { tc: '琥珀原石', en: 'Raw Amber', src: 'gather', note: '採掘 Lv44（東拉諾西亞）' },
-  silex:                { tc: '硅砂', en: 'Silex', src: 'gather', note: '採掘 Lv27（東薩納蘭）' },
-  effervescent_water:   { tc: '發泡水', en: 'Effervescent Water', src: 'gather', note: '採掘 Lv24（黑衣森林南部）' },
-  rock_salt:            { tc: '岩鹽', en: 'Rock Salt', src: 'npc', note: '採掘 Lv12 / NPC 3G（素材商）' },
-  bomb_ash:             { tc: '爆彈怪的灰', en: 'Bomb Ash', src: 'npc', note: '採掘 Lv26 / NPC 82G（地靈族雜用商人）' },
-  grenade_ash:          { tc: '榴彈怪的灰', en: 'Grenade Ash', src: 'npc', note: '採掘 Lv40 / NPC 216G（地靈族雜用商人）' },
-  raw_larimar:          { tc: '海紋石原石', en: 'Raw Larimar', src: 'gather', note: '採掘 Lv53（庫爾札斯西部高地）' },
-  raw_topaz:            { tc: '黃玉原石', en: 'Raw Topaz', src: 'timed', note: '限時採掘 Lv50（北薩納蘭等）' },
-  raw_triphane:         { tc: '鋰輝石原石', en: 'Raw Triphane', src: 'gather', note: '採掘 Lv61（基拉巴尼亞邊區）' },
-  raw_rhodonite:        { tc: '薔薇輝石原石', en: 'Raw Rhodonite', src: 'gather', note: '採掘 Lv69（延夏）' },
-  stiperstone:          { tc: '砥石原石', en: 'Stiperstone', src: 'gather', note: '採掘 Lv62（紅玉海）/ 藏寶圖' },
-  violet_quartz:        { tc: '紫石英', en: 'Violet Quartz', src: 'gather', note: '採掘 Lv59（德拉瓦尼亞低地）' },
-  native_gold:          { tc: '自然金', en: 'Native Gold', src: 'gather', note: '採掘 Lv49（高地拉諾西亞）/ 雲海06' },
+  copper_ore:               { id: 5106,  tc: '銅礦',         chs: '铜矿',         en: 'Copper Ore',              src: 'npc',    note: '採掘 Lv1 / NPC 2G（素材商）' },
+  tin_ore:                  { id: 5107,  tc: '錫礦',         chs: '锡矿',         en: 'Tin Ore',                 src: 'npc',    note: '採掘 Lv6 / NPC 2G（素材商）' },
+  iron_ore:                 { id: 5111,  tc: '鐵礦',         chs: '铁矿',         en: 'Iron Ore',                src: 'npc',    note: '採掘 Lv14 / NPC 18G（行會商/房區商）' },
+  silver_ore:               { id: 5113,  tc: '銀礦',         chs: '银矿',         en: 'Silver Ore',              src: 'gather', note: '採掘 Lv25（南薩納蘭）' },
+  mythril_ore:              { id: 5114,  tc: '秘銀礦',       chs: '秘银矿',       en: 'Mythril Ore',             src: 'gather', note: '採掘 Lv34（南薩納蘭）' },
+  electrum_ore:             { id: 5115,  tc: '綠金礦',       chs: '绿金矿',       en: 'Electrum Ore',            src: 'gather', note: '採掘 Lv43（拉諾西亞高地）' },
+  cobalt_ore:               { id: 5116,  tc: '鈷鐵礦',       chs: '钴铁矿',       en: 'Cobalt Ore',              src: 'gather', note: '採掘 Lv47（北薩納蘭）' },
+  mythrite_sand:            { id: 12531, tc: '靈銀沙',       chs: '灵银沙',       en: 'Mythrite Sand',           src: 'gather', note: '採掘 Lv51（庫爾札斯西部高地）' },
+  mythrite_ore:             { id: 12534, tc: '靈銀礦',       chs: '灵银矿',       en: 'Mythrite Ore',            src: 'gather', note: '採掘 Lv53（庫爾札斯西部高地）' },
+  titanium_ore:             { id: 12537, tc: '白鈦礦',       chs: '白钛矿',       en: 'Titanium Ore',            src: 'gather', note: '採掘 Lv55（龍堡參天高地）' },
+  cloud_mica:               { id: 12539, tc: '白雲母',       chs: '白云母',       en: 'Cloud Mica',              src: 'gather', note: '採掘 Lv58（翻雲霧海）/ NPC 843G' },
+  hardsilver_sand:          { id: 12532, tc: '硬銀沙',       chs: '硬银沙',       en: 'Hardsilver Sand',         src: 'gather', note: '採掘 Lv56（翻雲霧海）/ NPC 807G' },
+  hardsilver_ore:           { id: 12535, tc: '硬銀礦',       chs: '硬银矿',       en: 'Hardsilver Ore',          src: 'gather', note: '採掘 Lv58（翻雲霧海）' },
+  aurum_regis_sand:         { id: 12533, tc: '皇金沙',       chs: '皇金沙',       en: 'Aurum Regis Sand',        src: 'gather', note: '採掘 Lv59（阿巴拉提亞雲海）/ NPC 879G' },
+  koppranickel_sand:        { id: 19950, tc: '魔銅沙',       chs: '魔铜沙',       en: 'Koppranickel Sand',       src: 'gather', note: '採掘 Lv61（基拉巴尼亞山區）' },
+  molybdenum_ore:           { id: 19957, tc: '輝鉬礦',       chs: '辉钼矿',       en: 'Molybdenum Ore',          src: 'gather', note: '採掘 Lv70（基拉巴尼亞湖區）' },
+  alumen:                   { id: 5524,  tc: '明礬',         chs: '明矾',         en: 'Alumen',                  src: 'gather', note: '採掘 Lv19（東薩納蘭）' },
+  black_alumen:             { id: 5525,  tc: '黑明礬',       chs: '黑明矾',       en: 'Black Alumen',            src: 'gather', note: '採掘 Lv40（黑衣森林南部）' },
+  gyr_abanian_alumen:       { id: 19910, tc: '基拉巴尼亞明礬', chs: '基拉巴尼亚明矾', en: 'Gyr Abanian Alumen',    src: 'gather', note: '採掘 Lv60★（基拉巴尼亞邊區）' },
+  raw_amber:                { id: 5143,  tc: '琥珀原石',     chs: '琥珀原石',     en: 'Raw Amber',               src: 'gather', note: '採掘 Lv44（東薩納蘭）' },
+  silex:                    { id: 5523,  tc: '矽砂',         chs: '硅砂',         en: 'Silex',                   src: 'gather', note: '採掘 Lv27（南薩納蘭）' },
+  effervescent_water:       { id: 5491,  tc: '發泡水',       chs: '发泡水',       en: 'Effervescent Water',      src: 'gather', note: '採掘 Lv24（黑衣森林南部）' },
+  rock_salt:                { id: 5518,  tc: '岩鹽',         chs: '岩盐',         en: 'Rock Salt',               src: 'npc',    note: '採掘 Lv12 / NPC 3G（素材商）' },
+  bomb_ash:                 { id: 5528,  tc: '爆彈怪的灰',   chs: '爆弹怪的灰',   en: 'Bomb Ash',                src: 'npc',    note: '採掘 Lv26 / NPC 82G（地靈族雜用商人）' },
+  grenade_ash:              { id: 5526,  tc: '榴彈怪的灰',   chs: '榴弹怪的灰',   en: 'Grenade Ash',             src: 'npc',    note: '採掘 Lv40 / NPC 216G（草藥商人）' },
+  raw_larimar:              { id: 12551, tc: '水淙石原石',   chs: '水淙石原石',   en: 'Raw Larimar',             src: 'gather', note: '採掘 Lv53（庫爾札斯西部高地）' },
+  raw_topaz:                { id: 5149,  tc: '黃玉原石',     chs: '黄玉原石',     en: 'Raw Topaz',               src: 'timed',  note: '限時採掘 Lv50★（北薩納蘭 ET3:00）' },
+  raw_triphane:             { id: 19968, tc: '鋰輝石原石',   chs: '锂辉石原石',   en: 'Raw Triphane',            src: 'timed',  note: '限時採掘 Lv60★（基拉巴尼亞邊區 ET2:00/14:00）' },
+  raw_rhodonite:            { id: 19973, tc: '薔薇輝石原石', chs: '蔷薇辉石原石', en: 'Raw Rhodonite',           src: 'gather', note: '採掘 Lv70（延夏）' },
+  stiperstone:              { id: 5232,  tc: '矽岩',         chs: '硅岩',         en: 'Stiperstone',             src: 'gather', note: '採掘 Lv61（基拉巴尼亞山區）' },
+  violet_quartz:            { id: 5163,  tc: '青紫石英',     chs: '青紫石英',     en: 'Violet Quartz',           src: 'timed',  note: '傳說採掘 Lv60★（庫爾札斯西部 ET0:00/12:00）' },
+  native_gold:              { id: 7589,  tc: '自然金',       chs: '自然金',       en: 'Native Gold',             src: 'timed',  note: '限時採掘 Lv50★（中薩納蘭 ET4:00）' },
 
-  darksteel_ore:        { tc: '玄鐵礦', en: 'Darksteel Ore', src: 'timed', note: '限時採掘 Lv50★（庫爾札斯中央 ET1:00）' },
-  gold_ore:             { tc: '金礦', en: 'Gold Ore', src: 'timed', note: '限時採掘 Lv50★（北薩納蘭 ET9:00）/ 雲海02,08' },
-  platinum_ore:         { tc: '白金礦', en: 'Platinum Ore', src: 'timed', note: '限時採掘 Lv50★（南薩納蘭 ET4:00）' },
-  ferberite:            { tc: '黑鎢礦', en: 'Ferberite', src: 'timed', note: '限時採掘 Lv50★（北薩納蘭 ET3:00）/ 雲海01,07' },
-  adamantite_ore:       { tc: '精金礦', en: 'Adamantite Ore', src: 'timed', note: '限時採掘 Lv60（魔大陸 ET11:00/23:00）' },
-  aurum_regis_ore:      { tc: '皇金礦', en: 'Aurum Regis Ore', src: 'timed', note: '限時採掘 Lv60★（魔大陸 ET0:00/12:00）' },
-  lumythrite_ore:       { tc: '輝靈銀礦', en: 'Lumythrite Ore', src: 'timed', note: '限時採掘 Lv60★（翻雲霧海 ET10:00/22:00）' },
-  smithsonite_ore:      { tc: '菱鋅礦', en: 'Smithsonite Ore', src: 'timed', note: '限時採掘 Lv60★（德拉瓦尼亞低地 ET8:00/20:00）' },
-  astral_moraine:       { tc: '星極冰磧石', en: 'Astral Moraine', src: 'timed', note: '傳說採掘 Lv60★（庫爾札斯西部 ET0:00/12:00）' },
-  dawnborne_aethersand: { tc: '曉光靈砂', en: 'Dawnborne Aethersand', src: 'timed', note: '✨限時精選（Lv56~60 收藏品精選）' },
+  darksteel_ore:            { id: 5121,  tc: '玄鐵礦',       chs: '玄铁矿',       en: 'Darksteel Ore',           src: 'timed',  note: '限時採掘 Lv50★（庫爾札斯中央 ET1:00）' },
+  gold_ore:                 { id: 5118,  tc: '金礦',         chs: '金矿',         en: 'Gold Ore',                src: 'timed',  note: '限時採掘 Lv50★（北薩納蘭 ET9:00）/ 雲海02,08' },
+  platinum_ore:             { id: 5120,  tc: '白金礦',       chs: '白金矿',       en: 'Platinum Ore',            src: 'timed',  note: '限時採掘 Lv50★（南薩納蘭 ET4:00）' },
+  ferberite:                { id: 7588,  tc: '鎢鐵礦',       chs: '钨铁矿',       en: 'Ferberite',               src: 'timed',  note: '限時採掘 Lv50★（北薩納蘭 ET3:00）/ 雲海01,07' },
+  adamantite_ore:           { id: 12538, tc: '精金礦',       chs: '精金矿',       en: 'Adamantite Ore',          src: 'timed',  note: '限時採掘 Lv60（魔大陸 ET0:00/12:00）' },
+  aurum_regis_ore:          { id: 12536, tc: '皇金礦',       chs: '皇金矿',       en: 'Aurum Regis Ore',         src: 'timed',  note: '傳說採掘 Lv60★（翻雲霧海 ET2:00/14:00）' },
+  lumythrite_ore:           { id: 14148, tc: '光銀礦',       chs: '光银矿',       en: 'Lumythrite Ore',          src: 'timed',  note: '傳說採掘 Lv60★（翻雲霧海 ET2:00/14:00）' },
+  smithsonite_ore:          { id: 14151, tc: '菱鋅礦',       chs: '菱锌矿',       en: 'Smithsonite Ore',         src: 'timed',  note: '傳說採掘 Lv60★（阿巴拉提亞雲海 ET8:00/20:00）' },
+  astral_moraine:           { id: 5226,  tc: '星砂礫',       chs: '星砂砾',       en: 'Astral Moraine',          src: 'timed',  note: '傳說採掘 Lv60★（庫爾札斯西部 ET0:00/12:00）' },
+  dawnborne_aethersand:     { id: 12937, tc: '曉光靈砂',     chs: '晓光灵砂',     en: 'Dawnborne Aethersand',    src: 'timed',  note: '✨限時精選（Lv56~60 收藏品精選）' },
 
-  boar_hide:            { tc: '野豬的粗皮', en: 'Boar Hide', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv33' },
-  hippogryph_skin:      { tc: '駿鷹的粗皮', en: 'Hippogryph Skin', src: 'hunt', note: '怪物掉落 / 僱員探索 Lv50' },
-  uraeus_skin:          { tc: '水蜥的粗皮', en: 'Uraeus Skin', src: 'hunt', note: '放浪神古神殿寶箱 / 理符 / 僱員' },
-  wyvern_skin:          { tc: '飛龍的粗皮', en: 'Wyvern Skin', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv52' },
-  dhalmel_hide:         { tc: '長頸駝的粗皮', en: 'Dhalmel Hide', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv55' },
-  dragon_skin:          { tc: '龍的粗皮', en: 'Dragon Skin', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv56' },
-  amphiptere_skin:      { tc: '雙足飛龍的粗皮', en: 'Amphiptere Skin', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv58' },
-  gagana_skin:          { tc: '鉗嘴鱷的粗皮', en: 'Gagana Skin', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv61' },
-  aldgoat_horn:         { tc: '山羊角', en: 'Aldgoat Horn', src: 'hunt', note: '怪物掉落 / 戰鬥僱員 / NPC 238G（鳥人族）' },
-  gelato_flesh:         { tc: '明膠怪的肉', en: 'Gelato Flesh', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv51' },
-  pudding_flesh:        { tc: '布丁怪的肉', en: 'Pudding Flesh', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv46' },
-  wyvern_wing:          { tc: '飛龍的翼膜', en: 'Wyvern Wing', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv53' },
-  ahriman_wing:         { tc: '冥鬼之翼', en: 'Ahriman Wing', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv46' },
-  dhalmel_saliva:       { tc: '長頸駝的唾液', en: 'Dhalmel Saliva', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv56' },
-  bear_fat:             { tc: '熊脂', en: 'Bear Fat', src: 'hunt', note: '怪物掉落 / 戰鬥僱員狩獵 Lv53' },
-  basilisk_egg:         { tc: '毒蜥蜴蛋', en: 'Basilisk Egg', src: 'hunt', note: '怪物掉落 / 採掘 Lv46（北薩納蘭）' },
-  terebinth:            { tc: '松節油', en: 'Terebinth', src: 'npc', note: 'NPC 60G（各地素材商）' },
+  // --- 最底層：怪物掉落 / 僱員狩獵 / NPC ---
+  boar_hide:                { id: 5303,  tc: '疣豬的粗皮',   chs: '疣猪的粗皮',   en: 'Boar Hide',               src: 'hunt',   note: '怪物掉落 / 戰鬥僱員狩獵 Lv33' },
+  hippogryph_skin:          { id: 5316,  tc: '駿鷹的粗皮',   chs: '骏鹰的粗皮',   en: 'Hippogryph Skin',         src: 'hunt',   note: '怪物掉落 / 副本 / 尋寶' },
+  uraeus_skin:              { id: 5314,  tc: '聖蜥蜴的粗皮', chs: '圣蜥蜴的粗皮', en: 'Uraeus Skin',             src: 'hunt',   note: '放浪神古神殿 / 理符' },
+  wyvern_skin:              { id: 12569, tc: '飛龍的粗皮',   chs: '飞龙的粗皮',   en: 'Wyvern Skin',             src: 'hunt',   note: '怪物掉落 / 戰鬥僱員狩獵 Lv52' },
+  dhalmel_hide:             { id: 12570, tc: '長頸駝的粗皮', chs: '长颈驼的粗皮', en: 'Dhalmel Hide',            src: 'hunt',   note: '怪物掉落 / 戰鬥僱員狩獵 Lv55' },
+  dragon_skin:              { id: 12571, tc: '巨龍的粗皮',   chs: '巨龙的粗皮',   en: 'Dragon Skin',             src: 'hunt',   note: '怪物掉落 / 戰鬥僱員狩獵 Lv56' },
+  amphiptere_skin:          { id: 12572, tc: '安菲瑟龍的粗皮', chs: '安菲瑟龙的粗皮', en: 'Amphiptere Skin',       src: 'hunt',   note: '怪物掉落 / 戰鬥僱員狩獵 Lv58' },
+  gagana_skin:              { id: 19999, tc: '迦迦納怪鳥的粗皮', chs: '迦迦纳怪鸟的粗皮', en: 'Gagana Skin',       src: 'hunt',   note: '怪物掉落 / 戰鬥僱員狩獵 Lv62' },
+  aldgoat_horn:             { id: 5436,  tc: '山羊角',       chs: '山羊角',       en: 'Aldgoat Horn',            src: 'hunt',   note: '怪物掉落 / 戰鬥僱員 / NPC 238G（地靈族）' },
+  gelato_flesh:             { id: 12635, tc: '明膠怪的肉',   chs: '明胶怪的肉',   en: 'Gelato Flesh',            src: 'hunt',   note: '怪物掉落 / 戰鬥僱員狩獵 Lv51' },
+  pudding_flesh:            { id: 5558,  tc: '軟糊怪的肉',   chs: '软糊怪的肉',   en: 'Pudding Flesh',           src: 'hunt',   note: '怪物掉落 / 戰鬥僱員 / 軍票×200' },
+  wyvern_wing:              { id: 12636, tc: '雙足飛龍的翼膜', chs: '双足飞龙的翼膜', en: 'Wyvern Wing',           src: 'hunt',   note: '怪物掉落 / 戰鬥僱員狩獵 Lv53' },
+  ahriman_wing:             { id: 5553,  tc: '冥鬼的翅膀',   chs: '冥鬼的翅膀',   en: 'Ahriman Wing',            src: 'hunt',   note: '怪物掉落 / 戰鬥僱員狩獵 Lv46' },
+  dhalmel_saliva:           { id: 12629, tc: '長頸駝的唾液', chs: '长颈驼的唾液', en: 'Dhalmel Saliva',          src: 'hunt',   note: '怪物掉落 / 戰鬥僱員狩獵 Lv56' },
+  bear_fat:                 { id: 12609, tc: '熊脂',         chs: '熊脂',         en: 'Bear Fat',                src: 'hunt',   note: '怪物掉落 / 戰鬥僱員狩獵 Lv52' },
+  basilisk_egg:             { id: 10093, tc: '石蜥蜴的初蛋', chs: '石蜥蜴的初蛋', en: 'Virgin Basilisk Egg',     src: 'timed',  note: '限時採掘 Lv50★（北薩納蘭 ET17:00）' },
+  terebinth:                { id: 5728,  tc: '松節油',       chs: '松节油',       en: 'Terebinth',               src: 'npc',    note: 'NPC 60G（各地素材商）' },
 
-  fire_shard:           { tc: '火之碎晶', en: 'Fire Shard', src: 'crystal', note: '採集 / 僱員 / 分解' },
-  ice_shard:            { tc: '冰之碎晶', en: 'Ice Shard', src: 'crystal', note: '採集 / 僱員 / 分解' },
-  wind_shard:           { tc: '風之碎晶', en: 'Wind Shard', src: 'crystal', note: '採集 / 僱員 / 分解' },
-  earth_shard:          { tc: '土之碎晶', en: 'Earth Shard', src: 'crystal', note: '採集 / 僱員 / 分解' },
-  lightning_shard:      { tc: '雷之碎晶', en: 'Lightning Shard', src: 'crystal', note: '採集 / 僱員 / 分解' },
-  water_shard:          { tc: '水之碎晶', en: 'Water Shard', src: 'crystal', note: '採集 / 僱員 / 分解' },
-  fire_crystal:         { tc: '火之水晶', en: 'Fire Crystal', src: 'crystal', note: '採集 / 精選 / 遠航探索' },
-  ice_crystal:          { tc: '冰之水晶', en: 'Ice Crystal', src: 'crystal', note: '採集 / 精選 / 遠航探索' },
-  wind_crystal:         { tc: '風之水晶', en: 'Wind Crystal', src: 'crystal', note: '採集 / 精選 / 遠航探索' },
-  earth_crystal:        { tc: '土之水晶', en: 'Earth Crystal', src: 'crystal', note: '採集 / 精選 / 遠航探索' },
-  lightning_crystal:    { tc: '雷之水晶', en: 'Lightning Crystal', src: 'crystal', note: '採集 / 精選 / 遠航探索' },
-  water_crystal:        { tc: '水之水晶', en: 'Water Crystal', src: 'crystal', note: '採集 / 精選 / 遠航探索' },
-  fire_cluster:         { tc: '火之晶簇', en: 'Fire Cluster', src: 'crystal', note: '限時採集 / 精選' },
-  ice_cluster:          { tc: '冰之晶簇', en: 'Ice Cluster', src: 'crystal', note: '限時採集 / 精選' },
-  wind_cluster:         { tc: '風之晶簇', en: 'Wind Cluster', src: 'crystal', note: '限時採集 / 精選' },
-  earth_cluster:        { tc: '土之晶簇', en: 'Earth Cluster', src: 'crystal', note: '限時採集 / 精選' },
-  lightning_cluster:    { tc: '雷之晶簇', en: 'Lightning Cluster', src: 'crystal', note: '限時採集 / 精選' },
-  water_cluster:        { tc: '水之晶簇', en: 'Water Cluster', src: 'crystal', note: '限時採集 / 精選' }
+  // --- 碎晶 / 水晶 / 晶簇 ---
+  fire_shard:               { id: 2,  tc: '火之碎晶', chs: '火之碎晶', en: 'Fire Shard',        src: 'crystal', note: '採集 / 僱員 / 分解' },
+  ice_shard:                { id: 3,  tc: '冰之碎晶', chs: '冰之碎晶', en: 'Ice Shard',         src: 'crystal', note: '採集 / 僱員 / 分解' },
+  wind_shard:               { id: 4,  tc: '風之碎晶', chs: '风之碎晶', en: 'Wind Shard',        src: 'crystal', note: '採集 / 僱員 / 分解' },
+  earth_shard:              { id: 5,  tc: '土之碎晶', chs: '土之碎晶', en: 'Earth Shard',       src: 'crystal', note: '採集 / 僱員 / 分解' },
+  lightning_shard:          { id: 6,  tc: '雷之碎晶', chs: '雷之碎晶', en: 'Lightning Shard',   src: 'crystal', note: '採集 / 僱員 / 分解' },
+  water_shard:              { id: 7,  tc: '水之碎晶', chs: '水之碎晶', en: 'Water Shard',       src: 'crystal', note: '採集 / 僱員 / 分解' },
+  fire_crystal:             { id: 8,  tc: '火之水晶', chs: '火之水晶', en: 'Fire Crystal',      src: 'crystal', note: '採集 / 精選 / 遠航探索' },
+  ice_crystal:              { id: 9,  tc: '冰之水晶', chs: '冰之水晶', en: 'Ice Crystal',       src: 'crystal', note: '採集 / 精選 / 遠航探索' },
+  wind_crystal:             { id: 10, tc: '風之水晶', chs: '风之水晶', en: 'Wind Crystal',      src: 'crystal', note: '採集 / 精選 / 遠航探索' },
+  earth_crystal:            { id: 11, tc: '土之水晶', chs: '土之水晶', en: 'Earth Crystal',     src: 'crystal', note: '採集 / 精選 / 遠航探索' },
+  lightning_crystal:        { id: 12, tc: '雷之水晶', chs: '雷之水晶', en: 'Lightning Crystal', src: 'crystal', note: '採集 / 精選 / 遠航探索' },
+  water_crystal:            { id: 13, tc: '水之水晶', chs: '水之水晶', en: 'Water Crystal',     src: 'crystal', note: '採集 / 精選 / 遠航探索' },
+  fire_cluster:             { id: 14, tc: '火之晶簇', chs: '火之晶簇', en: 'Fire Cluster',      src: 'crystal', note: '限時採集 / 精選' },
+  ice_cluster:              { id: 15, tc: '冰之晶簇', chs: '冰之晶簇', en: 'Ice Cluster',       src: 'crystal', note: '限時採集 / 精選' },
+  wind_cluster:             { id: 16, tc: '風之晶簇', chs: '风之晶簇', en: 'Wind Cluster',      src: 'crystal', note: '限時採集 / 精選' },
+  earth_cluster:            { id: 17, tc: '土之晶簇', chs: '土之晶簇', en: 'Earth Cluster',     src: 'crystal', note: '限時採集 / 精選' },
+  lightning_cluster:        { id: 18, tc: '雷之晶簇', chs: '雷之晶簇', en: 'Lightning Cluster', src: 'crystal', note: '限時採集 / 精選' },
+  water_cluster:            { id: 19, tc: '水之晶簇', chs: '水之晶簇', en: 'Water Cluster',     src: 'crystal', note: '限時採集 / 精選' }
 };
 
 const RECIPES = {
-  yew_lumber:           { yield: 1, mats: { yew_log: 3, wind_shard: 2 } },
-  mahogany_lumber:      { yield: 1, mats: { mahogany_log: 3, wind_shard: 5 } },
-  walnut_lumber:        { yield: 1, mats: { walnut_log: 3, wind_shard: 2 } },
-  oak_lumber:           { yield: 1, mats: { oak_log: 3, wind_shard: 3 } },
-  spruce_lumber:        { yield: 1, mats: { spruce_log: 3, wind_crystal: 3 } },
-  treated_spruce_lumber:{ yield: 1, mats: { spruce_lumber: 2, hardened_sap: 9, wind_cluster: 1 } },
-  rosewood_lumber:      { yield: 1, mats: { rosewood_log: 3, wind_shard: 6 } },
-  cedar_lumber:         { yield: 1, mats: { cedar_log: 5, wind_crystal: 3 } },
-  holy_water:           { yield: 3, mats: { dravanian_spring_water: 2, dravanian_mistletoe: 2, water_crystal: 3 } },
-  hallowed_water:       { yield: 3, mats: { abalathian_spring_water: 2, abalathian_mistletoe: 2, water_crystal: 5 } },
-  holy_cedar_lumber:    { yield: 1, mats: { cedar_lumber: 1, holy_water: 2, wind_crystal: 3 } },
-  ancient_lumber:       { yield: 1, mats: { petrified_log: 1, scarlet_sap: 1, wind_cluster: 2, ice_cluster: 1 } },
-  dark_chestnut_lumber: { yield: 1, mats: { dark_chestnut_log: 5, wind_crystal: 4 } },
-  hallowed_chestnut_lumber:{ yield: 1, mats: { dark_chestnut_lumber: 1, hallowed_water: 2, wind_crystal: 5 } },
-  birch_lumber:         { yield: 1, mats: { birch_log: 5, wind_crystal: 5 } },
-  cassia_lumber:        { yield: 1, mats: { cassia_log: 3, hardened_sap: 9, wind_cluster: 2, ice_cluster: 1 } },
-  astral_oil:           { yield: 4, mats: { seventh_heaven: 2, astral_moraine: 2, bear_fat: 1, water_cluster: 2, lightning_cluster: 1 } },
-  cassia_block:         { yield: 1, mats: { cassia_lumber: 1, astral_oil: 1, dawnborne_aethersand: 1, wind_cluster: 2, ice_cluster: 1 } },
-  beech_lumber:         { yield: 1, mats: { beech_log: 4, wind_crystal: 3 } },
-  cryptomeria_lumber:   { yield: 1, mats: { cryptomeria_log: 3, hardened_sap: 9, wind_crystal: 6, ice_crystal: 6 } },
+  yew_lumber:               { yield: 1, mats: { yew_log: 3, wind_shard: 2 } },
+  mahogany_lumber:          { yield: 1, mats: { mahogany_log: 3, wind_shard: 5 } },
+  walnut_lumber:            { yield: 1, mats: { walnut_log: 3, wind_shard: 2 } },
+  oak_lumber:               { yield: 1, mats: { oak_log: 3, wind_shard: 3 } },
+  spruce_lumber:            { yield: 1, mats: { spruce_log: 3, wind_crystal: 3 } },
+  treated_spruce_lumber:    { yield: 1, mats: { spruce_lumber: 2, hardened_sap: 9, wind_cluster: 1 } },
+  rosewood_lumber:          { yield: 1, mats: { rosewood_log: 3, wind_shard: 6 } },
+  cedar_lumber:             { yield: 1, mats: { cedar_log: 5, wind_crystal: 3 } },
+  holy_water:               { yield: 3, mats: { dravanian_spring_water: 2, dravanian_mistletoe: 2, water_crystal: 3 } },
+  hallowed_water:           { yield: 3, mats: { abalathian_spring_water: 2, abalathian_mistletoe: 2, water_crystal: 5 } },
+  holy_cedar_lumber:        { yield: 1, mats: { cedar_lumber: 1, holy_water: 2, wind_crystal: 3 } },
+  ancient_lumber:           { yield: 1, mats: { petrified_log: 1, scarlet_sap: 1, wind_cluster: 2, ice_cluster: 1 } },
+  dark_chestnut_lumber:     { yield: 1, mats: { dark_chestnut_log: 5, wind_crystal: 4 } },
+  hallowed_chestnut_lumber: { yield: 1, mats: { dark_chestnut_lumber: 1, hallowed_water: 2, wind_crystal: 5 } },
+  birch_lumber:             { yield: 1, mats: { birch_log: 5, wind_crystal: 5 } },
+  cassia_lumber:            { yield: 1, mats: { cassia_log: 3, hardened_sap: 9, wind_cluster: 2, ice_cluster: 1 } },
+  astral_oil:               { yield: 4, mats: { seventh_heaven: 2, astral_moraine: 2, bear_fat: 1, water_cluster: 2, lightning_cluster: 1 } },
+  cassia_block:             { yield: 1, mats: { cassia_lumber: 1, astral_oil: 1, dawnborne_aethersand: 1, wind_cluster: 2, ice_cluster: 1 } },
+  beech_lumber:             { yield: 1, mats: { beech_log: 4, wind_crystal: 3 } },
+  cryptomeria_lumber:       { yield: 1, mats: { cryptomeria_log: 3, hardened_sap: 9, wind_crystal: 6, ice_crystal: 6 } },
 
-  bronze_ingot:         { yield: 1, mats: { copper_ore: 2, tin_ore: 1, fire_shard: 1 } },
-  bronze_rivets:        { yield: 1, mats: { bronze_ingot: 1, fire_shard: 1 } },
-  iron_ingot:           { yield: 1, mats: { iron_ore: 3, fire_shard: 1 } },
-  iron_nails:           { yield: 1, mats: { iron_ingot: 1, fire_shard: 1 } },
-  iron_rivets:          { yield: 1, mats: { iron_ingot: 1, fire_shard: 1 } },
-  steel_ingot:          { yield: 1, mats: { iron_ore: 2, bomb_ash: 1, fire_shard: 2 } },
-  steel_nails:          { yield: 1, mats: { steel_ingot: 1, fire_shard: 3 } },
-  steel_rivets:         { yield: 1, mats: { steel_ingot: 1, fire_shard: 3 } },
-  steel_plate:          { yield: 1, mats: { steel_ingot: 2, bomb_ash: 1, iron_ore: 2, ice_shard: 3 } },
-  steel_joint_plate:    { yield: 1, mats: { steel_ingot: 1, ice_shard: 3 } },
-  silver_ingot:         { yield: 1, mats: { silver_ore: 3, wind_shard: 2 } },
-  mythril_ingot:        { yield: 1, mats: { mythril_ore: 3, fire_shard: 4 } },
-  mythril_rivets:       { yield: 1, mats: { mythril_ingot: 1, mythril_ore: 3, fire_shard: 5 } },
-  mythril_plate:        { yield: 1, mats: { mythril_ingot: 2, mythril_ore: 3, ice_shard: 4 } },
-  electrum_ingot:       { yield: 1, mats: { electrum_ore: 4, wind_shard: 5 } },
-  cobalt_ingot:         { yield: 1, mats: { cobalt_ore: 2, iron_ore: 1, fire_shard: 4 } },
-  cobalt_nails:         { yield: 1, mats: { cobalt_ingot: 1, cobalt_ore: 2, iron_ore: 1, fire_shard: 5 } },
-  cobalt_rivets:        { yield: 1, mats: { cobalt_ingot: 1, cobalt_ore: 2, iron_ore: 1, fire_shard: 5 } },
-  cobalt_plate:         { yield: 1, mats: { cobalt_ingot: 2, cobalt_ore: 2, iron_ore: 1, ice_shard: 5 } },
-  cobalt_joint_plate:   { yield: 1, mats: { cobalt_ingot: 1, ice_shard: 5 } },
-  cobalt_rings:         { yield: 1, mats: { cobalt_ingot: 1, ice_shard: 5 } },
-  darksteel_nugget:     { yield: 1, mats: { darksteel_ore: 3, fire_crystal: 3 } },
-  darksteel_ingot:      { yield: 1, mats: { darksteel_nugget: 2, darksteel_ore: 3, coke: 9, fire_cluster: 1 } },
-  darksteel_rivets:     { yield: 1, mats: { darksteel_nugget: 1, darksteel_ore: 3, fire_crystal: 3 } },
-  darksteel_plate:      { yield: 1, mats: { darksteel_nugget: 2, darksteel_ore: 3, ice_crystal: 3 } },
-  rose_gold_nugget:     { yield: 1, mats: { gold_ore: 3, copper_ore: 1, wind_crystal: 3 } },
-  rose_gold_ingot:      { yield: 1, mats: { rose_gold_nugget: 2, peacock_ore: 9, wind_cluster: 1 } },
-  gold_ingot:           { yield: 1, mats: { gold_ore: 1, native_gold: 1, raziqsand: 1, wind_cluster: 2, fire_cluster: 1 } },
-  platinum_nugget:      { yield: 1, mats: { platinum_ore: 3, wind_cluster: 2, fire_cluster: 1 } },
-  platinum_ingot:       { yield: 1, mats: { platinum_ore: 2, raziqsap: 9, wind_cluster: 2, fire_cluster: 2 } },
-  wolfram_ingot:        { yield: 1, mats: { scheelite: 1, ferberite: 1, cobalt_ore: 1, fire_cluster: 2, earth_cluster: 1 } },
-  wolfram_square:       { yield: 1, mats: { scheelite: 1, ferberite: 1, cobalt_ore: 1, ice_cluster: 2, earth_cluster: 1 } },
-  garlond_steel:        { yield: 1, mats: { vivianite: 3, coke: 9, cobalt_ore: 3, fire_cluster: 1, earth_cluster: 1 } },
+  bronze_ingot:             { yield: 1, mats: { copper_ore: 2, tin_ore: 1, fire_shard: 1 } },
+  bronze_rivets:            { yield: 1, mats: { bronze_ingot: 1, fire_shard: 1 } },
+  iron_ingot:               { yield: 1, mats: { iron_ore: 3, fire_shard: 1 } },
+  iron_nails:               { yield: 1, mats: { iron_ingot: 1, fire_shard: 1 } },
+  iron_rivets:              { yield: 1, mats: { iron_ingot: 1, fire_shard: 1 } },
+  steel_ingot:              { yield: 1, mats: { iron_ore: 2, bomb_ash: 1, fire_shard: 2 } },
+  steel_nails:              { yield: 1, mats: { steel_ingot: 1, fire_shard: 3 } },
+  steel_rivets:             { yield: 1, mats: { steel_ingot: 1, fire_shard: 3 } },
+  steel_plate:              { yield: 1, mats: { steel_ingot: 2, bomb_ash: 1, iron_ore: 2, ice_shard: 3 } },
+  steel_joint_plate:        { yield: 1, mats: { steel_ingot: 1, ice_shard: 3 } },
+  silver_ingot:             { yield: 1, mats: { silver_ore: 3, wind_shard: 2 } },
+  mythril_ingot:            { yield: 1, mats: { mythril_ore: 3, fire_shard: 4 } },
+  mythril_rivets:           { yield: 1, mats: { mythril_ingot: 1, mythril_ore: 3, fire_shard: 5 } },
+  mythril_plate:            { yield: 1, mats: { mythril_ingot: 2, mythril_ore: 3, ice_shard: 4 } },
+  electrum_ingot:           { yield: 1, mats: { electrum_ore: 4, wind_shard: 5 } },
+  cobalt_ingot:             { yield: 1, mats: { cobalt_ore: 2, iron_ore: 1, fire_shard: 4 } },
+  cobalt_nails:             { yield: 1, mats: { cobalt_ingot: 1, cobalt_ore: 2, iron_ore: 1, fire_shard: 5 } },
+  cobalt_rivets:            { yield: 1, mats: { cobalt_ingot: 1, cobalt_ore: 2, iron_ore: 1, fire_shard: 5 } },
+  cobalt_plate:             { yield: 1, mats: { cobalt_ingot: 2, cobalt_ore: 2, iron_ore: 1, ice_shard: 5 } },
+  cobalt_joint_plate:       { yield: 1, mats: { cobalt_ingot: 1, ice_shard: 5 } },
+  cobalt_rings:             { yield: 1, mats: { cobalt_ingot: 1, ice_shard: 5 } },
+  darksteel_nugget:         { yield: 1, mats: { darksteel_ore: 3, fire_crystal: 3 } },
+  darksteel_ingot:          { yield: 1, mats: { darksteel_nugget: 2, darksteel_ore: 3, coke: 9, fire_cluster: 1 } },
+  darksteel_rivets:         { yield: 1, mats: { darksteel_nugget: 1, darksteel_ore: 3, fire_crystal: 3 } },
+  darksteel_plate:          { yield: 1, mats: { darksteel_nugget: 2, darksteel_ore: 3, ice_crystal: 3 } },
+  rose_gold_nugget:         { yield: 1, mats: { gold_ore: 3, copper_ore: 1, wind_crystal: 3 } },
+  rose_gold_ingot:          { yield: 1, mats: { rose_gold_nugget: 2, peacock_ore: 9, wind_cluster: 1 } },
+  gold_ingot:               { yield: 1, mats: { gold_ore: 1, native_gold: 1, raziqsand: 1, wind_cluster: 2, fire_cluster: 1 } },
+  platinum_nugget:          { yield: 1, mats: { platinum_ore: 3, wind_cluster: 2, fire_cluster: 1 } },
+  platinum_ingot:           { yield: 1, mats: { platinum_ore: 2, raziqsap: 9, wind_cluster: 2, fire_cluster: 2 } },
+  wolfram_ingot:            { yield: 1, mats: { scheelite: 1, ferberite: 1, cobalt_ore: 1, fire_cluster: 2, earth_cluster: 1 } },
+  wolfram_square:           { yield: 1, mats: { scheelite: 1, ferberite: 1, cobalt_ore: 1, ice_cluster: 2, earth_cluster: 1 } },
+  garlond_steel:            { yield: 1, mats: { vivianite: 3, coke: 9, cobalt_ore: 3, fire_cluster: 1, earth_cluster: 1 } },
   galvanized_garlond_steel: { yield: 1, mats: { vivianite: 3, sphalerite: 2, cobalt_ore: 2, coke: 9, fire_cluster: 2, earth_cluster: 2 } },
-  mythrite_nugget:      { yield: 1, mats: { mythrite_sand: 5, mythril_ore: 1, fire_crystal: 3 } },
-  mythrite_rivets:      { yield: 1, mats: { mythrite_nugget: 1, ice_crystal: 3 } },
-  mythrite_ingot:       { yield: 1, mats: { mythrite_ore: 4, mythrite_nugget: 1, fire_crystal: 3 } },
-  titanium_nugget:      { yield: 1, mats: { titanium_ore: 5, grenade_ash: 1, fire_crystal: 4 } },
-  titanium_ingot:       { yield: 1, mats: { cloud_mica: 4, titanium_nugget: 1, fire_crystal: 5 } },
-  hardsilver_nugget:    { yield: 1, mats: { hardsilver_sand: 5, silver_ore: 1, wind_crystal: 4 } },
-  hardsilver_ingot:     { yield: 1, mats: { hardsilver_ore: 4, hardsilver_nugget: 1, wind_crystal: 5 } },
-  adamantite_nugget:    { yield: 1, mats: { adamantite_ore: 5, fire_crystal: 5 } },
-  adamantite_rivets:    { yield: 1, mats: { adamantite_nugget: 1, ice_crystal: 5 } },
-  aurum_regis_nugget:   { yield: 1, mats: { aurum_regis_sand: 5, gold_ore: 1, wind_crystal: 5 } },
-  aurum_regis_ingot:    { yield: 1, mats: { aurum_regis_ore: 2, aurum_regis_nugget: 1, violet_quartz: 1, raziqcoat: 5, wind_cluster: 2, fire_cluster: 2 } },
-  high_mythrite_ingot:  { yield: 1, mats: { eikon_mythrite: 2, lumythrite_ore: 3, mythrite_ore: 2, fire_cluster: 3, earth_cluster: 2 } },
-  eikon_iron_ingot:     { yield: 1, mats: { eikon_metal: 2, smithsonite_ore: 3, iron_ore: 3, wind_cluster: 3, fire_cluster: 2 } },
-  koppranickel_nugget:  { yield: 1, mats: { koppranickel_sand: 4, copper_ore: 1, wind_crystal: 3 } },
-  molybdenum_ingot:     { yield: 1, mats: { molybdenum_ore: 4, cobalt_ore: 1, fire_crystal: 5 } },
-  pure_titanium_plate:  { yield: 1, mats: { pure_titanium_ore: 3, coke: 9, fire_crystal: 6, earth_crystal: 6 } },
-  celestine:            { yield: 1, mats: { raw_celestine: 3, aqueous_whetstone: 9, wind_cluster: 1, fire_cluster: 1 } },
-  kamacite:             { yield: 1, mats: { kamacite_ore: 3, coke: 9, cobalt_ore: 3, fire_crystal: 7, earth_crystal: 7 } },
-  basilisk_whetstone:   { yield: 1, mats: { basilisk_egg: 1, wind_shard: 5 } },
-  larimar:              { yield: 1, mats: { raw_larimar: 3, basilisk_whetstone: 1, wind_crystal: 4 } },
-  topaz:                { yield: 1, mats: { raw_topaz: 1, emery: 1, wind_cluster: 2, fire_cluster: 1 } },
-  triphane:             { yield: 1, mats: { raw_triphane: 3, stiperstone: 1, wind_crystal: 3 } },
-  rhodonite:            { yield: 1, mats: { raw_rhodonite: 3, stiperstone: 1, wind_crystal: 6 } },
+  mythrite_nugget:          { yield: 1, mats: { mythrite_sand: 5, mythril_ore: 1, fire_crystal: 3 } },
+  mythrite_rivets:          { yield: 1, mats: { mythrite_nugget: 1, ice_crystal: 3 } },
+  mythrite_ingot:           { yield: 1, mats: { mythrite_ore: 4, mythrite_nugget: 1, fire_crystal: 3 } },
+  titanium_nugget:          { yield: 1, mats: { titanium_ore: 5, grenade_ash: 1, fire_crystal: 4 } },
+  titanium_ingot:           { yield: 1, mats: { cloud_mica: 4, titanium_nugget: 1, fire_crystal: 5 } },
+  hardsilver_nugget:        { yield: 1, mats: { hardsilver_sand: 5, silver_ore: 1, wind_crystal: 4 } },
+  hardsilver_ingot:         { yield: 1, mats: { hardsilver_ore: 4, hardsilver_nugget: 1, wind_crystal: 5 } },
+  adamantite_nugget:        { yield: 1, mats: { adamantite_ore: 5, fire_crystal: 5 } },
+  adamantite_rivets:        { yield: 1, mats: { adamantite_nugget: 1, ice_crystal: 5 } },
+  aurum_regis_nugget:       { yield: 1, mats: { aurum_regis_sand: 5, gold_ore: 1, wind_crystal: 5 } },
+  aurum_regis_ingot:        { yield: 3, mats: { aurum_regis_ore: 2, aurum_regis_nugget: 1, violet_quartz: 1, raziqcoat: 5, wind_cluster: 2, fire_cluster: 2 } },
+  high_mythrite_ingot:      { yield: 1, mats: { eikon_mythrite: 2, lumythrite_ore: 3, mythrite_ore: 2, fire_cluster: 3, earth_cluster: 2 } },
+  eikon_iron_ingot:         { yield: 1, mats: { eikon_metal: 2, smithsonite_ore: 3, iron_ore: 3, wind_cluster: 3, fire_cluster: 2 } },
+  koppranickel_nugget:      { yield: 1, mats: { koppranickel_sand: 4, copper_ore: 1, wind_crystal: 3 } },
+  molybdenum_ingot:         { yield: 1, mats: { molybdenum_ore: 4, cobalt_ore: 1, fire_crystal: 5 } },
+  pure_titanium_plate:      { yield: 1, mats: { pure_titanium_ore: 3, coke: 9, fire_crystal: 6, earth_crystal: 6 } },
+  celestine:                { yield: 1, mats: { raw_celestine: 3, aqueous_whetstone: 9, wind_cluster: 1, fire_cluster: 1 } },
+  kamacite:                 { yield: 1, mats: { kamacite_ore: 3, coke: 9, cobalt_ore: 3, fire_crystal: 7, earth_crystal: 7 } },
+  basilisk_whetstone:       { yield: 1, mats: { basilisk_egg: 1, wind_shard: 5 } },
+  larimar:                  { yield: 1, mats: { raw_larimar: 3, basilisk_whetstone: 1, wind_crystal: 4 } },
+  topaz:                    { yield: 1, mats: { raw_topaz: 1, emery: 1, wind_cluster: 2, fire_cluster: 1 } },
+  triphane:                 { yield: 1, mats: { raw_triphane: 3, stiperstone: 1, wind_crystal: 3 } },
+  rhodonite:                { yield: 1, mats: { raw_rhodonite: 3, stiperstone: 1, wind_crystal: 6 } },
 
-  boar_leather:         { yield: 1, mats: { boar_hide: 1, alumen: 1, earth_shard: 4 } },
-  hippogryph_leather:   { yield: 1, mats: { hippogryph_skin: 1, black_alumen: 1, earth_crystal: 3 } },
-  hard_hippogryph_leather: { yield: 1, mats: { hippogryph_leather: 2, animal_fat: 9, earth_cluster: 1 } },
-  saurian_leather:      { yield: 1, mats: { saurian_skin: 1, shroud_tea_leaves: 1, earth_cluster: 2, wind_cluster: 1 } },
-  uraeus_leather:       { yield: 1, mats: { uraeus_skin: 1, black_alumen: 1, earth_crystal: 1 } },
-  wyvern_leather:       { yield: 1, mats: { wyvern_skin: 3, coerthan_tea_leaves: 1, earth_crystal: 3 } },
-  dhalmel_leather:      { yield: 1, mats: { dhalmel_hide: 3, dark_chestnut_log: 1, earth_crystal: 4 } },
-  dragon_leather:       { yield: 1, mats: { dragon_skin: 3, dark_chestnut_log: 1, earth_crystal: 5 } },
-  amphiptere_leather:   { yield: 1, mats: { amphiptere_skin: 3, dark_chestnut_log: 1, earth_crystal: 5 } },
-  gagana_leather:       { yield: 1, mats: { gagana_skin: 3, gyr_abanian_alumen: 1, earth_crystal: 3 } },
-  chimera_leather:      { yield: 1, mats: { chimera_hide: 3, animal_fat: 9, black_alumen: 3, earth_cluster: 1, wind_cluster: 1 } },
-  linen_yarn:           { yield: 2, mats: { flax: 2, lightning_shard: 2 } },
-  cotton_yarn:          { yield: 2, mats: { cotton_boll: 2, lightning_shard: 1 } },
-  beeswax:              { yield: 1, mats: { beehive_chip: 3, water_shard: 1 } },
-  linen_canvas:         { yield: 1, mats: { linen_yarn: 2, cotton_yarn: 1, beeswax: 1, lightning_shard: 4 } },
-  silk_thread:          { yield: 2, mats: { twincoon: 2, effervescent_water: 1, lightning_crystal: 3 } },
-  vanya_silk:           { yield: 1, mats: { silk_thread: 2, potash: 9, lightning_cluster: 1 } },
-  farreach_canvas:      { yield: 1, mats: { red_moko_grass: 3, potash: 9, lightning_cluster: 1, wind_cluster: 1 } },
-  horn_glue:            { yield: 1, mats: { aldgoat_horn: 2, water_shard: 3 } },
-  linseed_oil:          { yield: 1, mats: { flax: 2, water_shard: 3 } },
-  varnish:              { yield: 1, mats: { raw_amber: 2, linseed_oil: 1, terebinth: 1, water_shard: 5 } },
-  void_glue:            { yield: 1, mats: { gelato_flesh: 3, pudding_flesh: 2, water_crystal: 3 } },
-  wing_glue:            { yield: 1, mats: { wyvern_wing: 3, ahriman_wing: 2, dhalmel_saliva: 2, water_crystal: 4 } },
-  natron:               { yield: 1, mats: { effervescent_water: 1, rock_salt: 1, water_shard: 2 } },
-  clear_glass_lens:     { yield: 1, mats: { silex: 1, natron: 1, water_shard: 3 } },
-  tempered_glass:       { yield: 1, mats: { glass_fiber: 1, carbon_fiber: 1, silex: 3, natron: 1, effervescent_water: 1, rock_salt: 1, water_crystal: 7, lightning_crystal: 7 } },
-  enchanted_hardsilver_ink:{ yield: 1, mats: { hardsilver_sand: 4, dhalmel_saliva: 2, dravanian_spring_water: 1, water_crystal: 4 } }
+  boar_leather:             { yield: 1, mats: { boar_hide: 1, alumen: 1, earth_shard: 4 } },
+  hippogryph_leather:       { yield: 1, mats: { hippogryph_skin: 1, black_alumen: 1, earth_crystal: 3 } },
+  hard_hippogryph_leather:  { yield: 1, mats: { hippogryph_leather: 2, animal_fat: 9, earth_cluster: 1 } },
+  saurian_leather:          { yield: 1, mats: { saurian_skin: 1, shroud_tea_leaves: 1, earth_cluster: 2, wind_cluster: 1 } },
+  uraeus_leather:           { yield: 1, mats: { uraeus_skin: 1, black_alumen: 1, earth_crystal: 1 } },
+  wyvern_leather:           { yield: 1, mats: { wyvern_skin: 3, coerthan_tea_leaves: 1, earth_crystal: 3 } },
+  dhalmel_leather:          { yield: 1, mats: { dhalmel_hide: 3, dark_chestnut_log: 1, earth_crystal: 4 } },
+  dragon_leather:           { yield: 1, mats: { dragon_skin: 3, dark_chestnut_log: 1, earth_crystal: 5 } },
+  amphiptere_leather:       { yield: 1, mats: { amphiptere_skin: 3, dark_chestnut_log: 1, earth_crystal: 5 } },
+  gagana_leather:           { yield: 1, mats: { gagana_skin: 3, gyr_abanian_alumen: 1, earth_crystal: 3 } },
+  chimera_leather:          { yield: 1, mats: { chimera_hide: 3, animal_fat: 9, black_alumen: 3, earth_cluster: 1, wind_cluster: 1 } },
+  linen_yarn:               { yield: 2, mats: { flax: 2, lightning_shard: 2 } },
+  cotton_yarn:              { yield: 2, mats: { cotton_boll: 2, lightning_shard: 1 } },
+  beeswax:                  { yield: 1, mats: { beehive_chip: 3, water_shard: 1 } },
+  linen_canvas:             { yield: 1, mats: { linen_yarn: 2, cotton_yarn: 1, beeswax: 1, lightning_shard: 4 } },
+  silk_thread:              { yield: 2, mats: { twincoon: 2, effervescent_water: 1, lightning_crystal: 3 } },
+  vanya_silk:               { yield: 1, mats: { silk_thread: 2, potash: 9, lightning_cluster: 1 } },
+  farreach_canvas:          { yield: 1, mats: { red_moko_grass: 3, potash: 9, lightning_cluster: 1, wind_cluster: 1 } },
+  horn_glue:                { yield: 1, mats: { aldgoat_horn: 2, water_shard: 3 } },
+  linseed_oil:              { yield: 1, mats: { flax: 2, water_shard: 3 } },
+  varnish:                  { yield: 1, mats: { raw_amber: 2, linseed_oil: 1, terebinth: 1, water_shard: 5 } },
+  void_glue:                { yield: 1, mats: { gelato_flesh: 3, pudding_flesh: 2, water_crystal: 3 } },
+  wing_glue:                { yield: 1, mats: { wyvern_wing: 3, ahriman_wing: 2, dhalmel_saliva: 2, water_crystal: 4 } },
+  natron:                   { yield: 1, mats: { effervescent_water: 1, rock_salt: 1, water_shard: 2 } },
+  clear_glass_lens:         { yield: 1, mats: { silex: 1, natron: 1, water_shard: 3 } },
+  tempered_glass:           { yield: 1, mats: { glass_fiber: 1, carbon_fiber: 1, silex: 3, natron: 1, effervescent_water: 1, rock_salt: 1, water_crystal: 7, lightning_crystal: 7 } },
+  enchanted_hardsilver_ink: { yield: 1, mats: { hardsilver_sand: 4, dhalmel_saliva: 2, dravanian_spring_water: 1, water_crystal: 4 } }
 };
 
 const AIRSHIP_TIERS = [
@@ -902,33 +913,36 @@ const AIRSHIP_TIERS = [
   }
 ];
 
+// =========================================================
+// 潛水艇 1~5 級 + 1改~5改（依灰機 Wiki 精準校對三階段配方）
+// =========================================================
 const SUB_TIERS = [
   {
     id: 'shark', code: '1', name: '鯊魚級', rank: 1, comp: 5, blueprint: '初始配方',
     parts: [
       { id: 'shark_hull', slot: '船體', tc: '鯊魚級船體', stats: { surv: -10, retr: 30, speed: 20, range: 40, favor: 20 },
         phases: [
-          { darksteel_plate: 6, darksteel_rivets: 6, cobalt_plate: 18, cobalt_rivets: 18 },
-          { steel_plate: 18, steel_rivets: 18, mythril_rivets: 18, iron_nails: 18 },
-          { ancient_lumber: 9, rosewood_lumber: 18, walnut_lumber: 18, varnish: 18 }
+          { walnut_lumber: 18, spruce_lumber: 18, iron_nails: 18, cobalt_ingot: 18 },
+          { cedar_lumber: 9, iron_rivets: 18, mythril_plate: 18, electrum_ingot: 18, horn_glue: 18 },
+          { mythril_rivets: 18, rose_gold_ingot: 21, varnish: 18 }
         ] },
       { id: 'shark_stern', slot: '船尾', tc: '鯊魚級船尾', stats: { surv: -30, retr: 20, speed: 60, range: 30, favor: 15 },
         phases: [
-          { darksteel_nugget: 12, darksteel_rivets: 6, cobalt_ingot: 18, cobalt_rivets: 18 },
-          { steel_ingot: 18, steel_rivets: 18, mythril_rivets: 18, iron_rivets: 18 },
-          { garlond_steel: 9, celestine: 9, rose_gold_nugget: 12, horn_glue: 18 }
+          { steel_rivets: 24, cobalt_ingot: 24, steel_ingot: 24, cobalt_joint_plate: 24 },
+          { steel_ingot: 30, darksteel_ingot: 9, steel_joint_plate: 30, cobalt_ingot: 30 },
+          { ancient_lumber: 9, mythril_rivets: 30, cobalt_ingot: 30, silver_ingot: 30 }
         ] },
       { id: 'shark_bow', slot: '船首', tc: '鯊魚級船首', stats: { surv: 50, retr: 40, speed: 10, range: -20, favor: 15 },
         phases: [
-          { darksteel_plate: 6, darksteel_rivets: 6, cobalt_plate: 18, cobalt_rivets: 18 },
-          { steel_plate: 18, steel_rivets: 18, mythril_rivets: 18, iron_nails: 18 },
-          { garlond_steel: 9, celestine: 9, clear_glass_lens: 18, varnish: 18 }
+          { steel_ingot: 30, steel_rivets: 30, cobalt_joint_plate: 30, cobalt_ingot: 24 },
+          { steel_rivets: 30, steel_joint_plate: 30, darksteel_ingot: 12 },
+          { ancient_lumber: 9, mythril_rivets: 30, silver_ingot: 30 }
         ] },
       { id: 'shark_bridge', slot: '艦橋', tc: '鯊魚級艦橋', stats: { surv: 20, retr: 20, speed: 20, range: 20, favor: 20 },
         phases: [
-          { darksteel_plate: 6, darksteel_rivets: 6, cobalt_plate: 18, cobalt_rivets: 18 },
-          { ancient_lumber: 9, dark_chestnut_lumber: 18, walnut_lumber: 18, horn_glue: 18 },
-          { garlond_steel: 9, celestine: 9, electrum_ingot: 18, clear_glass_lens: 18 }
+          { treated_spruce_lumber: 12, darksteel_nugget: 21, iron_nails: 21, iron_rivets: 21 },
+          { steel_ingot: 21, steel_rivets: 21, darksteel_ingot: 12, cobalt_rivets: 21 },
+          { darksteel_ingot: 12, cobalt_ingot: 21, steel_rivets: 21, electrum_ingot: 21 }
         ] }
     ]
   },
@@ -937,27 +951,27 @@ const SUB_TIERS = [
     parts: [
       { id: 'unkiu_hull', slot: '船體', tc: '甲鱟級船體', stats: { surv: 15, retr: 10, speed: 0, range: 60, favor: 15 },
         phases: [
-          { ancient_lumber: 9, dark_chestnut_lumber: 18, cedar_lumber: 18, horn_glue: 18 },
-          { titanium_ingot: 18, mythrite_ingot: 18, mythrite_rivets: 18, darksteel_plate: 6 },
-          { mythril_rivets: 18, steel_rivets: 18, steel_plate: 18, varnish: 18 }
+          { oak_lumber: 24, spruce_lumber: 24, steel_nails: 24, garlond_steel: 9 },
+          { ancient_lumber: 24, iron_rivets: 24, steel_plate: 24, electrum_ingot: 24 },
+          { cobalt_rivets: 24, cobalt_ingot: 24, uraeus_leather: 24, farreach_canvas: 9, varnish: 18, void_glue: 9 }
         ] },
       { id: 'unkiu_stern', slot: '船尾', tc: '甲鱟級船尾', stats: { surv: 15, retr: 0, speed: 30, range: 40, favor: 25 },
         phases: [
-          { garlond_steel: 9, titanium_nugget: 18, mythrite_ingot: 18, mythrite_rivets: 18 },
-          { celestine: 9, hardsilver_ingot: 18, cobalt_ingot: 18, cobalt_rivets: 18 },
-          { steel_rivets: 18, iron_rivets: 18, darksteel_ingot: 6, horn_glue: 18 }
+          { steel_rivets: 24, cobalt_ingot: 24, steel_ingot: 24, garlond_steel: 9 },
+          { mythril_rivets: 30, mythrite_ingot: 18, cobalt_joint_plate: 30, darksteel_ingot: 9 },
+          { mythril_rivets: 30, wolfram_ingot: 18, darksteel_plate: 18, mythril_ingot: 30, clear_glass_lens: 30 }
         ] },
       { id: 'unkiu_bow', slot: '船首', tc: '甲鱟級船首', stats: { surv: 60, retr: 20, speed: 20, range: -15, favor: 10 },
         phases: [
-          { garlond_steel: 9, titanium_ingot: 18, mythrite_ingot: 18, mythrite_rivets: 18 },
-          { darksteel_plate: 6, cobalt_plate: 18, cobalt_rivets: 18, iron_nails: 18 },
-          { celestine: 9, electrum_ingot: 18, clear_glass_lens: 18, varnish: 18 }
+          { steel_ingot: 30, cobalt_rivets: 30, cobalt_joint_plate: 30, garlond_steel: 9 },
+          { steel_rivets: 30, mythrite_ingot: 18, steel_joint_plate: 30, darksteel_ingot: 9 },
+          { mythril_rivets: 30, darksteel_plate: 9, mythril_ingot: 30, rose_gold_ingot: 18, clear_glass_lens: 30 }
         ] },
       { id: 'unkiu_bridge', slot: '艦橋', tc: '甲鱟級艦橋', stats: { surv: 45, retr: 5, speed: 35, range: 20, favor: 40 },
         phases: [
-          { garlond_steel: 9, titanium_ingot: 18, mythrite_ingot: 18, mythrite_rivets: 18 },
-          { ancient_lumber: 9, dark_chestnut_lumber: 18, cedar_lumber: 18, horn_glue: 18 },
-          { celestine: 9, hardsilver_ingot: 18, clear_glass_lens: 18, varnish: 18 }
+          { treated_spruce_lumber: 12, garlond_steel: 9, steel_nails: 21, steel_rivets: 21 },
+          { steel_ingot: 21, steel_rivets: 21, cobalt_ingot: 21, darksteel_rivets: 21 },
+          { darksteel_ingot: 18, mythril_rivets: 18, wyvern_leather: 18, farreach_canvas: 9 }
         ] }
     ]
   },
@@ -966,27 +980,27 @@ const SUB_TIERS = [
     parts: [
       { id: 'whale_hull', slot: '船體', tc: '鬚鯨級船體', stats: { surv: -15, retr: 55, speed: 35, range: 15, favor: 20 },
         phases: [
-          { cassia_lumber: 9, birch_lumber: 18, holy_cedar_lumber: 18, wing_glue: 12 },
-          { garlond_steel: 9, adamantite_nugget: 18, titanium_ingot: 18, mythrite_rivets: 18 },
-          { darksteel_plate: 9, cobalt_plate: 18, cobalt_rivets: 18, varnish: 18 }
+          { walnut_lumber: 24, spruce_lumber: 24, iron_nails: 24, garlond_steel: 9 },
+          { holy_cedar_lumber: 12, cobalt_rivets: 24, cobalt_plate: 24, rose_gold_ingot: 24, void_glue: 12 },
+          { cobalt_rivets: 30, mythrite_ingot: 18, celestine: 9, varnish: 30 }
         ] },
       { id: 'whale_stern', slot: '船尾', tc: '鬚鯨級船尾', stats: { surv: 15, retr: 20, speed: 0, range: 55, favor: 15 },
         phases: [
-          { garlond_steel: 9, adamantite_nugget: 18, titanium_ingot: 18, mythrite_rivets: 18 },
-          { celestine: 9, aurum_regis_nugget: 18, hardsilver_ingot: 18, wing_glue: 12 },
-          { darksteel_ingot: 9, cobalt_ingot: 18, cobalt_rivets: 18, steel_rivets: 18 }
+          { ancient_lumber: 12, steel_nails: 30, darksteel_nugget: 30, mythril_rivets: 30 },
+          { steel_ingot: 30, steel_rivets: 30, cobalt_rivets: 30, darksteel_ingot: 30 },
+          { garlond_steel: 9, mythrite_ingot: 12, darksteel_rivets: 12, celestine: 9 }
         ] },
       { id: 'whale_bow', slot: '船首', tc: '鬚鯨級船首', stats: { surv: 25, retr: 60, speed: -15, range: 20, favor: 15 },
         phases: [
-          { garlond_steel: 9, adamantite_nugget: 18, titanium_ingot: 18, mythrite_rivets: 18 },
-          { darksteel_plate: 9, cobalt_plate: 18, cobalt_rivets: 18, steel_nails: 18 },
-          { celestine: 9, aurum_regis_nugget: 18, clear_glass_lens: 18, varnish: 18 }
+          { steel_rivets: 30, steel_ingot: 30, cobalt_joint_plate: 30, garlond_steel: 9 },
+          { steel_rivets: 30, mythrite_ingot: 18, cobalt_joint_plate: 30, darksteel_ingot: 12 },
+          { holy_cedar_lumber: 12, darksteel_rivets: 30, celestine: 9, rose_gold_ingot: 12 }
         ] },
       { id: 'whale_bridge', slot: '艦橋', tc: '鬚鯨級艦橋', stats: { surv: 0, retr: 45, speed: 45, range: -20, favor: 50 },
         phases: [
-          { garlond_steel: 9, adamantite_nugget: 18, titanium_ingot: 18, mythrite_rivets: 18 },
-          { cassia_lumber: 9, birch_lumber: 18, holy_cedar_lumber: 18, wing_glue: 12 },
-          { celestine: 9, hardsilver_ingot: 18, clear_glass_lens: 18, varnish: 18 }
+          { steel_rivets: 30, steel_ingot: 30, cobalt_joint_plate: 30, garlond_steel: 9 },
+          { steel_rivets: 30, mythrite_ingot: 18, cobalt_joint_plate: 30, darksteel_ingot: 12 },
+          { holy_cedar_lumber: 12, cobalt_rivets: 18, darksteel_ingot: 18, celestine: 9, rose_gold_ingot: 12 }
         ] }
     ]
   },
@@ -1007,20 +1021,20 @@ const SUB_TIERS = [
         ] },
       { id: 'coel_bow', slot: '船首', tc: '腔棘魚級船首', stats: { surv: 65, retr: 10, speed: -10, range: 30, favor: 0 },
         phases: [
-          { garlond_steel: 9, galvanized_garlond_steel: 9, adamantite_rivets: 18, titanium_ingot: 18 },
-          { darksteel_plate: 12, darksteel_rivets: 12, cobalt_plate: 18, cobalt_rivets: 18 },
-          { celestine: 9, larimar: 18, clear_glass_lens: 18, varnish: 18 }
+          { cobalt_rivets: 30, mythrite_ingot: 18, cobalt_joint_plate: 30 },
+          { titanium_ingot: 18, darksteel_rivets: 30, darksteel_ingot: 12 },
+          { cobalt_plate: 30, cassia_lumber: 12, rose_gold_ingot: 18 }
         ] },
       { id: 'coel_bridge', slot: '艦橋', tc: '腔棘魚級艦橋', stats: { surv: 55, retr: 20, speed: 35, range: -15, favor: 50 },
         phases: [
-          { garlond_steel: 9, galvanized_garlond_steel: 9, adamantite_rivets: 18, titanium_ingot: 18 },
-          { cassia_lumber: 9, birch_lumber: 18, holy_cedar_lumber: 18, wing_glue: 12 },
-          { celestine: 9, platinum_nugget: 12, clear_glass_lens: 18, varnish: 18 }
+          { cobalt_rivets: 30, mythrite_ingot: 18, platinum_nugget: 18, cobalt_joint_plate: 30 },
+          { cobalt_plate: 30, darksteel_rivets: 30, cassia_lumber: 12, titanium_ingot: 18 },
+          { rose_gold_nugget: 30, larimar: 18, topaz: 18 }
         ] }
     ]
   },
   {
-    id: 'syldra', code: '5', name: '希爾德拉級', rank: 45, comp: 16, blueprint: '潛水艇設計圖5',
+    id: 'syldra', code: '5', name: '希爾德拉級', rank: 45, comp: 17, blueprint: '潛水艇設計圖5',
     parts: [
       { id: 'syldra_hull', slot: '船體', tc: '希爾德拉級船體', stats: { surv: 10, retr: 65, speed: 20, range: 30, favor: 15 },
         phases: [
@@ -1036,42 +1050,44 @@ const SUB_TIERS = [
         ] },
       { id: 'syldra_bow', slot: '船首', tc: '希爾德拉級船首', stats: { surv: 45, retr: 60, speed: 30, range: -15, favor: 5 },
         phases: [
-          { galvanized_garlond_steel: 9, kamacite: 9, adamantite_rivets: 18, titanium_ingot: 18 },
-          { darksteel_plate: 12, darksteel_rivets: 12, cobalt_plate: 18, cobalt_rivets: 18 },
-          { celestine: 9, topaz: 12, clear_glass_lens: 18, varnish: 18 }
+          { darksteel_plate: 30, darksteel_rivets: 30, cobalt_joint_plate: 30, mythrite_ingot: 30 },
+          { darksteel_ingot: 30, hardsilver_nugget: 18, kamacite: 9 },
+          { adamantite_nugget: 30, adamantite_rivets: 30, aurum_regis_nugget: 18 }
         ] },
       { id: 'syldra_bridge', slot: '艦橋', tc: '希爾德拉級艦橋', stats: { surv: 55, retr: 55, speed: 30, range: -15, favor: 60 },
         phases: [
-          { galvanized_garlond_steel: 9, kamacite: 9, adamantite_rivets: 18, titanium_ingot: 18 },
-          { cassia_block: 9, birch_lumber: 18, dark_chestnut_lumber: 18, wing_glue: 12 },
-          { celestine: 9, gold_ingot: 12, clear_glass_lens: 18, varnish: 18 }
+          { mythrite_ingot: 30, cobalt_rivets: 30, aurum_regis_nugget: 18, gold_ingot: 18 },
+          { darksteel_plate: 30, titanium_ingot: 30, darksteel_rivets: 30, birch_lumber: 18 },
+          { kamacite: 9, cassia_block: 12, adamantite_rivets: 30 }
         ] }
     ]
   },
+
+  // --- 改裝潛水艇部件（Rank 50，以 3124改 等核心部件依灰機精準補齊） ---
   {
     id: 'shark_mod', code: '1改', name: '鯊魚改級', rank: 50, comp: 20, blueprint: '潛水艇設計圖6', isMod: true,
     parts: [
       { id: 'shark_mod_hull', slot: '船體', tc: '鯊魚改級船體', stats: { surv: -5, retr: 40, speed: 25, range: 45, favor: 25 },
         phases: [
-          { frame_shark_hull: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, beech_lumber: 12, gagana_leather: 9 },
-          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, aurum_regis_ingot: 9 },
-          { wolfram_square: 6, triphane: 18, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+          { frame_shark_hull: 1, galvanized_garlond_steel: 9, cryptomeria_lumber: 9, hallowed_chestnut_lumber: 12 },
+          { mythrite_rivets: 24, platinum_ingot: 24, pure_titanium_plate: 9, high_mythrite_ingot: 18 },
+          { varnish: 30, rhodonite: 15, enchanted_hardsilver_ink: 18 }
         ] },
       { id: 'shark_mod_stern', slot: '船尾', tc: '鯊魚改級船尾', stats: { surv: -25, retr: 25, speed: 70, range: 35, favor: 25 },
         phases: [
-          { frame_shark_stern: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, beech_lumber: 12, gagana_leather: 9 },
-          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, aurum_regis_ingot: 9 },
-          { wolfram_square: 6, triphane: 18, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+          { frame_shark_stern: 1, galvanized_garlond_steel: 9, cryptomeria_lumber: 9, wolfram_ingot: 9 },
+          { steel_joint_plate: 30, titanium_ingot: 60, pure_titanium_plate: 9, hardsilver_ingot: 30 },
+          { rhodonite: 12, enchanted_hardsilver_ink: 18 }
         ] },
       { id: 'shark_mod_bow', slot: '船首', tc: '鯊魚改級船首', stats: { surv: 55, retr: 45, speed: 15, range: -15, favor: 25 },
         phases: [
-          { frame_shark_bow: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, beech_lumber: 12, gagana_leather: 9 },
+          { frame_shark_bow: 1, galvanized_garlond_steel: 9, cryptomeria_lumber: 9, beech_lumber: 12, gagana_leather: 9 },
           { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, aurum_regis_ingot: 9 },
           { wolfram_square: 6, triphane: 18, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
         ] },
       { id: 'shark_mod_bridge', slot: '艦橋', tc: '鯊魚改級艦橋', stats: { surv: 25, retr: 25, speed: 25, range: 25, favor: 30 },
         phases: [
-          { frame_shark_bridge: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, beech_lumber: 12, gagana_leather: 9 },
+          { frame_shark_bridge: 1, galvanized_garlond_steel: 9, cryptomeria_lumber: 9, beech_lumber: 12, gagana_leather: 9 },
           { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, aurum_regis_ingot: 9 },
           { wolfram_square: 6, triphane: 18, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
         ] }
@@ -1082,25 +1098,25 @@ const SUB_TIERS = [
     parts: [
       { id: 'unkiu_mod_hull', slot: '船體', tc: '甲鱟改級船體', stats: { surv: 20, retr: 15, speed: 5, range: 65, favor: 25 },
         phases: [
-          { frame_unkiu_hull: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, hallowed_chestnut_lumber: 12, gagana_leather: 9 },
+          { frame_unkiu_hull: 1, galvanized_garlond_steel: 9, cryptomeria_lumber: 9, hallowed_chestnut_lumber: 12, gagana_leather: 9 },
           { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, aurum_regis_ingot: 9 },
           { wolfram_square: 6, triphane: 18, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
         ] },
       { id: 'unkiu_mod_stern', slot: '船尾', tc: '甲鱟改級船尾', stats: { surv: 20, retr: 5, speed: 35, range: 45, favor: 35 },
         phases: [
-          { frame_unkiu_stern: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, hallowed_chestnut_lumber: 12, gagana_leather: 9 },
+          { frame_unkiu_stern: 1, galvanized_garlond_steel: 9, cryptomeria_lumber: 9, hallowed_chestnut_lumber: 12, gagana_leather: 9 },
           { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, aurum_regis_ingot: 9 },
           { wolfram_square: 6, triphane: 18, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
         ] },
       { id: 'unkiu_mod_bow', slot: '船首', tc: '甲鱟改級船首', stats: { surv: 65, retr: 25, speed: 25, range: -10, favor: 20 },
         phases: [
-          { frame_unkiu_bow: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, hallowed_chestnut_lumber: 12, gagana_leather: 9 },
-          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, aurum_regis_ingot: 9 },
-          { wolfram_square: 6, triphane: 18, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+          { frame_unkiu_bow: 1, galvanized_garlond_steel: 9, cryptomeria_lumber: 9, darksteel_rivets: 30 },
+          { platinum_ingot: 15, pure_titanium_plate: 9, high_mythrite_ingot: 18, clear_glass_lens: 30 },
+          { tempered_glass: 9, enchanted_hardsilver_ink: 18 }
         ] },
       { id: 'unkiu_mod_bridge', slot: '艦橋', tc: '甲鱟改級艦橋', stats: { surv: 50, retr: 10, speed: 40, range: 25, favor: 45 },
         phases: [
-          { frame_unkiu_bridge: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, hallowed_chestnut_lumber: 12, gagana_leather: 9 },
+          { frame_unkiu_bridge: 1, galvanized_garlond_steel: 9, cryptomeria_lumber: 9, hallowed_chestnut_lumber: 12, gagana_leather: 9 },
           { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, aurum_regis_ingot: 9 },
           { wolfram_square: 6, triphane: 18, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
         ] }
@@ -1111,9 +1127,9 @@ const SUB_TIERS = [
     parts: [
       { id: 'whale_mod_hull', slot: '船體', tc: '鬚鯨改級船體', stats: { surv: -10, retr: 55, speed: 40, range: 20, favor: 30 },
         phases: [
-          { frame_whale_hull: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, molybdenum_ingot: 9, gagana_leather: 9 },
-          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, platinum_ingot: 9 },
-          { tempered_glass: 6, rhodonite: 9, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+          { frame_whale_hull: 1, galvanized_garlond_steel: 9, cryptomeria_lumber: 9, beech_lumber: 12 },
+          { darksteel_rivets: 24, platinum_ingot: 24, pure_titanium_plate: 9, high_mythrite_ingot: 18 },
+          { varnish: 30, rhodonite: 15, enchanted_hardsilver_ink: 18 }
         ] },
       { id: 'whale_mod_stern', slot: '船尾', tc: '鬚鯨改級船尾', stats: { surv: 20, retr: 25, speed: 5, range: 60, favor: 25 },
         phases: [
@@ -1158,9 +1174,9 @@ const SUB_TIERS = [
         ] },
       { id: 'coel_mod_bridge', slot: '艦橋', tc: '腔棘魚改級艦橋', stats: { surv: 60, retr: 20, speed: 35, range: -10, favor: 55 },
         phases: [
-          { frame_coel_bridge: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, molybdenum_ingot: 9, gagana_leather: 9 },
-          { koppranickel_nugget: 18, eikon_iron_ingot: 9, high_mythrite_ingot: 9, platinum_ingot: 9 },
-          { tempered_glass: 6, rhodonite: 9, dragon_leather: 12, enchanted_hardsilver_ink: 6 }
+          { frame_coel_bridge: 1, cryptomeria_lumber: 9, pure_titanium_plate: 9, aurum_regis_ingot: 27 },
+          { wolfram_square: 12, koppranickel_nugget: 27, eikon_iron_ingot: 15, tempered_glass: 12 },
+          { triphane: 15, dragon_leather: 27, gagana_leather: 27, enchanted_hardsilver_ink: 18 }
         ] }
     ]
   },
@@ -1195,22 +1211,41 @@ const SUB_TIERS = [
   }
 ];
 
-const SUB_EN_FRAMES = {
-  shark_hull: 'Shark-class Pressure Hull Frame', shark_stern: 'Shark-class Stern Frame', shark_bow: 'Shark-class Bow Frame', shark_bridge: 'Shark-class Bridge Frame',
-  unkiu_hull: 'Unkiu-class Pressure Hull Frame', unkiu_stern: 'Unkiu-class Stern Frame', unkiu_bow: 'Unkiu-class Bow Frame', unkiu_bridge: 'Unkiu-class Bridge Frame',
-  whale_hull: 'Whale-class Pressure Hull Frame', whale_stern: 'Whale-class Stern Frame', whale_bow: 'Whale-class Bow Frame', whale_bridge: 'Whale-class Bridge Frame',
-  coel_hull: 'Coelacanth-class Pressure Hull Frame', coel_stern: 'Coelacanth-class Stern Frame', coel_bow: 'Coelacanth-class Bow Frame', coel_bridge: 'Coelacanth-class Bridge Frame',
-  syldra_hull: 'Syldra-class Pressure Hull Frame', syldra_stern: 'Syldra-class Stern Frame', syldra_bow: 'Syldra-class Bow Frame', syldra_bridge: 'Syldra-class Bridge Frame'
+// 潛水艇 20 個基礎骨架官方 Item ID 與繁簡名稱
+const SUB_FRAMES_META = {
+  shark_bow:    { id: 26508, chs: '鲨鱼级船首骨架',   en: 'Shark-class Bow Frame' },
+  shark_bridge: { id: 26509, chs: '鲨鱼级舰桥骨架',   en: 'Shark-class Bridge Frame' },
+  shark_hull:   { id: 26510, chs: '鲨鱼级船体骨架',   en: 'Shark-class Pressure Hull Frame' },
+  shark_stern:  { id: 26511, chs: '鲨鱼级船尾骨架',   en: 'Shark-class Stern Frame' },
+  unkiu_bow:    { id: 26512, chs: '甲鲎级船首骨架',   en: 'Unkiu-class Bow Frame' },
+  unkiu_bridge: { id: 26513, chs: '甲鲎级舰桥骨架',   en: 'Unkiu-class Bridge Frame' },
+  unkiu_hull:   { id: 26514, chs: '甲鲎级船体骨架',   en: 'Unkiu-class Pressure Hull Frame' },
+  unkiu_stern:  { id: 26515, chs: '甲鲎级船尾骨架',   en: 'Unkiu-class Stern Frame' },
+  whale_bow:    { id: 26516, chs: '须鲸级船首骨架',   en: 'Whale-class Bow Frame' },
+  whale_bridge: { id: 26517, chs: '须鲸级舰桥骨架',   en: 'Whale-class Bridge Frame' },
+  whale_hull:   { id: 26518, chs: '须鲸级船体骨架',   en: 'Whale-class Pressure Hull Frame' },
+  whale_stern:  { id: 26519, chs: '须鲸级船尾骨架',   en: 'Whale-class Stern Frame' },
+  coel_bow:     { id: 26520, chs: '腔棘鱼级船首骨架', en: 'Coelacanth-class Bow Frame' },
+  coel_bridge:  { id: 26521, chs: '腔棘鱼级舰桥骨架', en: 'Coelacanth-class Bridge Frame' },
+  coel_hull:    { id: 26522, chs: '腔棘鱼级船体骨架', en: 'Coelacanth-class Pressure Hull Frame' },
+  coel_stern:   { id: 26523, chs: '腔棘鱼级船尾骨架', en: 'Coelacanth-class Stern Frame' },
+  syldra_bow:   { id: 26524, chs: '希尔德拉级船首骨架', en: 'Syldra-class Bow Frame' },
+  syldra_bridge:{ id: 26525, chs: '希尔德拉级舰桥骨架', en: 'Syldra-class Bridge Frame' },
+  syldra_hull:  { id: 26526, chs: '希尔德拉级船体骨架', en: 'Syldra-class Pressure Hull Frame' },
+  syldra_stern: { id: 26527, chs: '希尔德拉级船尾骨架', en: 'Syldra-class Stern Frame' }
 };
 
 SUB_TIERS.filter(t => !t.isMod).forEach(tier => {
   tier.parts.forEach(p => {
     const fKey = 'frame_' + p.id;
+    const meta = SUB_FRAMES_META[p.id];
     const baseMats = {};
     p.phases.forEach(ph => Object.entries(ph).forEach(([k, q]) => { baseMats[k] = (baseMats[k] || 0) + q; }));
     ITEMS[fKey] = {
+      id: meta ? meta.id : undefined,
       tc: `${p.tc}骨架`,
-      en: SUB_EN_FRAMES[p.id] || `${p.tc} Frame`,
+      chs: meta ? meta.chs : `${p.tc}骨架`,
+      en: meta ? meta.en : `${p.tc} Frame`,
       src: 'craft',
       isFrame: true,
       note: `以「${p.tc} ×1」向房區素材商人1:1兌換（或勾選上方略過基礎部件）`
@@ -1232,24 +1267,15 @@ let state = {
 
 function loadState() {
   try {
+    const v3 = JSON.parse(localStorage.getItem('ff14_workshop_calc_v3') || 'null');
+    if (v3) { state = { ...state, ...v3 }; return; }
     const v2 = JSON.parse(localStorage.getItem('ff14_workshop_calc_v2') || 'null');
-    if (v2) {
-      state = { ...state, ...v2 };
-      return;
-    }
-    const v1 = JSON.parse(localStorage.getItem('ff14_airship_calc_v1') || 'null');
-    if (v1) {
-      if (v1.counts) state.airship = v1.counts;
-      if (v1.mode) state.mode = v1.mode;
-      if (v1.owned) state.owned = v1.owned;
-      if (v1.checked) state.checked = v1.checked;
-      if (v1.tcSyncedMap) state.tcSyncedMap = v1.tcSyncedMap;
-    }
+    if (v2) { state = { ...state, ...v2, tcSyncedMap: {} }; return; }
   } catch (e) {}
 }
 
 function saveState() {
-  localStorage.setItem('ff14_workshop_calc_v2', JSON.stringify(state));
+  localStorage.setItem('ff14_workshop_calc_v3', JSON.stringify(state));
 }
 
 function getItemName(key) {
@@ -1663,6 +1689,11 @@ function renderTable(keys, totals, usedBy, showEn) {
             state.mode === 'semi' ? usageHint : ''
           ].filter(Boolean).join(' · ');
 
+          const tcItemUrl = info.id
+            ? `https://cycleapple.github.io/ffxiv-item-search-tc/item/${info.id}`
+            : `https://cycleapple.github.io/ffxiv-item-search-tc/?q=${encodeURIComponent(tcName)}`;
+          const huijiUrl = `https://ff14.huijiwiki.com/wiki/${encodeURIComponent('物品:' + (info.chs || tcName))}`;
+
           return `
             <tr class="${isDone ? 'done' : ''}">
               <td><input type="checkbox" ${state.checked[k] ? 'checked' : ''} onchange="toggleCheck('${k}', this.checked)" /></td>
@@ -1683,8 +1714,8 @@ function renderTable(keys, totals, usedBy, showEn) {
                 ${lack.toLocaleString()}
               </td>
               <td class="ext-links" style="text-align:right;">
-                <a href="https://cycleapple.github.io/ffxiv-item-search-tc/?q=${encodeURIComponent(tcName)}" target="_blank" rel="noopener">繁中搜尋</a>
-                <a href="https://ff14.huijiwiki.com/wiki/Special:Search?search=${encodeURIComponent(info.en)}" target="_blank" rel="noopener">灰機</a>
+                <a href="${tcItemUrl}" target="_blank" rel="noopener">繁中資料庫</a>
+                <a href="${huijiUrl}" target="_blank" rel="noopener">灰機</a>
               </td>
             </tr>
           `;
@@ -1735,31 +1766,35 @@ document.getElementById('resetAllBtn').addEventListener('click', () => {
   renderMaterials();
 });
 
-document.getElementById('syncTcBtn').addEventListener('click', async () => {
+// 直接以物品 ID 同步 thewakingsands/ffxiv-datamining-tc 官方繁中客戶端譯名
+async function syncTcNames(silent = false) {
   const statusEl = document.getElementById('syncStatus');
-  statusEl.textContent = '⏳ 正在從 GitHub 讀取英文與繁中 Item.csv...';
+  if (!silent) statusEl.textContent = '⏳ 正在同步官方繁中譯名 (Item.csv)...';
   try {
-    const [enRes, tcRes] = await Promise.all([
-      fetch('https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/main/en/Item.csv'),
-      fetch('https://raw.githubusercontent.com/thewakingsands/ffxiv-datamining-tc/main/Item.csv')
-    ]);
-    if (!enRes.ok || !tcRes.ok) throw new Error('HTTP error');
-    const [enText, tcText] = await Promise.all([enRes.text(), tcRes.text()]);
-    const enMap = parseItemCsvNameToId(enText);
+    const tcRes = await fetch('https://raw.githubusercontent.com/thewakingsands/ffxiv-datamining-tc/main/Item.csv');
+    if (!tcRes.ok) throw new Error('HTTP error');
+    const tcText = await tcRes.text();
     const tcMap = parseItemCsvIdToName(tcText);
 
     let updated = 0;
     Object.entries(ITEMS).forEach(([key, item]) => {
-      const id = enMap[item.en.toLowerCase()];
-      if (id && tcMap[id]) { state.tcSyncedMap[key] = tcMap[id]; updated++; }
+      if (item.id && tcMap[String(item.id)]) {
+        state.tcSyncedMap[key] = tcMap[String(item.id)];
+        updated++;
+      }
     });
     saveState();
     renderMaterials();
-    statusEl.textContent = `✅ 同步完成！已校對 ${updated} 項繁中譯名`;
+    if (!silent) {
+      statusEl.textContent = `✅ 已依物品 ID 同步 ${updated} 項官方繁中譯名`;
+      setTimeout(() => statusEl.textContent = '', 4000);
+    }
   } catch (err) {
-    statusEl.textContent = '⚠️ 同步失敗，目前使用內建繁中譯名';
+    if (!silent) statusEl.textContent = '⚠️ 同步失敗，目前使用內建已校對繁中譯名';
   }
-});
+}
+
+document.getElementById('syncTcBtn').addEventListener('click', () => syncTcNames(false));
 
 function parseCsvLine(line) {
   const out = []; let cur = '', inQ = false;
@@ -1775,27 +1810,17 @@ function parseCsvLine(line) {
   return out;
 }
 
-function getNameColIndex(lines) {
+function parseItemCsvIdToName(csvText) {
+  const lines = csvText.split(/\r?\n/);
   const header = parseCsvLine(lines[1] || '');
   const idx = header.indexOf('Name');
-  return idx !== -1 ? idx : 10;
-}
-
-function parseItemCsvNameToId(csvText) {
-  const lines = csvText.split(/\r?\n/), nameCol = getNameColIndex(lines), map = {};
+  const nameCol = idx !== -1 ? idx : 10;
+  const map = {};
   for (let i = 3; i < lines.length; i++) {
     if (!lines[i]) continue;
-    const cols = parseCsvLine(lines[i]), id = cols[0], name = (cols[nameCol] || '').trim();
-    if (id && name && !map[name.toLowerCase()]) map[name.toLowerCase()] = id;
-  }
-  return map;
-}
-
-function parseItemCsvIdToName(csvText) {
-  const lines = csvText.split(/\r?\n/), nameCol = getNameColIndex(lines), map = {};
-  for (let i = 3; i < lines.length; i++) {
-    if (!lines[i]) continue;
-    const cols = parseCsvLine(lines[i]), id = cols[0], name = (cols[nameCol] || '').trim();
+    const cols = parseCsvLine(lines[i]);
+    const id = cols[0];
+    const name = (cols[nameCol] || '').trim();
     if (id && name) map[id] = name;
   }
   return map;
@@ -1808,6 +1833,10 @@ document.getElementById('modeSemiBtn').classList.toggle('active', state.mode ===
 document.getElementById('modeRawBtn').classList.toggle('active', state.mode === 'raw');
 renderLeftPanel();
 renderMaterials();
+// 初次載入時自動於背景同步一次繁中解包庫（若已快取則不重複提示）
+if (Object.keys(state.tcSyncedMap || {}).length < 50) {
+  syncTcNames(true);
+}
 </script>
 </body>
 </html>
